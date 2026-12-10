@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>poster-variants</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['poster-variants']={period:4.8,build(s){const V=[...Array(6)].map((_,i)=>{const v=abs(s,'inset:0');sq(v,0,0,1920,1080,['#0F0F0F','#14283A','#1A1A1A','#0A1A26','#141414','#0F0F0F'][i]);
+    const L=[[0,0,1920,1080],[960,0,960,1080],[0,540,1920,540],[200,140,700,800],[0,0,1920,640],[1100,200,620,680]][i];pic(v,L[0],L[1],L[2],L[3],100+i,i>2?20:0);
+    const tx=[[160,380,'left'],[120,420,'left'],[0,200,'center'],[1000,380,'left'],[0,740,'center'],[160,420,'left']][i];
+    label(v,tx[2]==='center'?0:tx[0],tx[1],'RIVERS\n<span style="color:'+C.g1+';font-size:44px">always find</span>\nTHE SEA',i%2?84:100,700,i===3?C.cyan:C.w,SANS,'line-height:1.05;'+(tx[2]==='center'?'width:1920px;text-align:center':''));return v;});return {V};},
+  set(S,t){const k=Math.floor(mod(t,4.8)/0.8);S.V.forEach((v,i)=>show(v,i===k?1:0));}};
+</script>
+<script>
+// poster-variants: loop 4.8 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['poster-variants'].build(s);
+  window.setT=t=>FX4['poster-variants'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

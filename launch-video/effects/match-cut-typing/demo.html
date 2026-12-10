@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>match-cut-typing</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* match-cut-typing: one query keeps typing across hard cuts between different search surfaces (v8 #3) */
+FX2['match-cut-typing']={period:4.33,build(s){const Q='support recipes';const mk=(fn)=>{const g=abs(s,'inset:0');const q=fn(g);return {g,q};};
+  const A=mk(g=>{const b=card(g,160,440,1600,200,100);abs(b,'left:60px;top:60px',glyph('chat',80,C.g1));return label(b,180,60,'',72,520);});
+  const B=mk(g=>{const b=card(g,160,200,1600,110,30);label(g,200,400,'Overview      Recipes      Guides      Forum',44,520,C.g2);bar(g,560,460,170,4,C.blue);label(g,200,560,'recipes.agora.io',30,520,C.g2);label(g,200,610,'Support agent · voice, Python',44,700,C.blue);return label(b,40,30,'',48,520);});
+  const D=mk(g=>{label(g,160,240,'Lookup',56,700);const b=card(g,160,360,1600,110,55,'#1A1A1A');return label(b,50,30,'',48,520);});
+  return {Q,A,B,D};},
+  set(S,t){const p=mod(t-4.5,4.33);const n=Math.floor(p/0.09)%S.Q.length+1;const sch=[['A',0,0.33],['B',0.33,1.33],['D',1.33,4.0],['A',4.0,4.33]];
+    ['A','B','D'].forEach(k=>show(S[k].g,0));sch.forEach(([k,a,b])=>{if(p>=a&&p<b){show(S[k].g,1);S[k].q.textContent=S.Q.slice(0,Math.min(S.Q.length,Math.floor((k==='D'?(p-1.33):p)/0.09)+1))+'|';}});}};
+</script>
+<script>
+// match-cut-typing: loop 4.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['match-cut-typing'].build(s);
+  window.setT=t=>FX['match-cut-typing'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

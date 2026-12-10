@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>cards-fly-caption</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['cards-fly-caption']={period:3.4,build(s){const R=rnd(9);const K=[...Array(9)].map((_,i)=>({e:pic(s,0,0,240,240,i+20,20,'left:0;top:0'),a:R()*6.28,o:R()*2.4,sp:0.8+R()*0.4}));
+  const cap=label(s,0,500,'',80,700,C.w,SANS,'width:1920px;text-align:center;z-index:5');return {K,cap};},
+  set(S,t){const p=mod(t,3.4);typed(S.cap,'CATCH THE TIDE.',(p+0.02)*40);
+    S.K.forEach(k=>{const z=mod(p*k.sp+k.o,2.4)/2.4;const vis=p<2.5?1:0;const r=lerp(120,900,ei(z));const sc=lerp(0.25,2.2,ei(z));
+      tr(k.e,960+Math.cos(k.a)*r-120,540+Math.sin(k.a)*r*0.65-120,sc);show(k.e,vis*Math.min(seg(z,0,0.15),1-seg(z,0.85,1)));});}};
+</script>
+<script>
+// cards-fly-caption: loop 3.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['cards-fly-caption'].build(s);
+  window.setT=t=>FX4['cards-fly-caption'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

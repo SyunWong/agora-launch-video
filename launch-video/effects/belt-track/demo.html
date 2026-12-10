@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>belt-track</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['belt-track']={period:4.44,build(s){const belt=abs(s,'left:0;top:420px;width:5000px;height:120px');const B=['Sort','Waiting…','Book','Sketch','Sort','Waiting…','Book','Sketch','Sort','Waiting…','Book','Sketch'];let x=0;const items=[];
+  B.forEach((b,i)=>{const w=tw(b,48,700)+100;const c=sq(belt,x,0,w,120,[C.blue,'#262626',C.cyan,'#14283A'][i%4],0,`display:flex;align-items:center;justify-content:center;`+txt(48,700,i%4==2?'#000':C.w));c.textContent=b;items.push({c,x,w});x+=w+120;abs(belt,`left:${x-100}px;top:30px;width:80px;height:60px`,glyph('bolt',60,C.g1));});
+  const note=label(s,0,580,'Booking a room for the spring meetup.\nThe list has 52 names. My guess\nis that about forty will come.',32,400,C.g1,MONO,'line-height:1.5');const hl=sq(s,0,0,0,44,C.cyan,4,'opacity:0.85;mix-blend-mode:normal');const alert_=abs(s,'left:0;top:0;width:90px;height:90px',ALERT(C.cyan));return {belt,items,note,hl,alert_};},
+  set(S,t){const p=mod(t-0.38,4.44);const stops=[0,1.45,2.2,4.44];let k=3;const tgt=[S.items[3],S.items[7]];const ph=p<1.45?eio(seg(p,0,1.45)):1;
+    const cx=lerp(-S.items[0].x+900,-(tgt[0].x+tgt[0].w/2)+760,ph)-eio(seg(p,3.8,4.44))*600;tr(S.belt,cx,lerp(0,-160,eio(seg(p,1.45,1.9)))*(1-seg(p,3.8,4.2)));
+    const n=p>1.6&&p<3.8;show(S.note,n?1:0);tr(S.note,720,560);const h=eio(seg(p,2.1,2.4));show(S.hl,n&&h>0?1:0);S.hl.style.width=(h*560)+'px';tr(S.hl,1040,612);S.note.style.zIndex=2;
+    const a=back(seg(p,2.3,2.55));show(S.alert_,n&&p>2.3?1:0);tr(S.alert_,1180,lerp(300,220,a),a);}};
+</script>
+<script>
+// belt-track: loop 4.44 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['belt-track'].build(s);
+  window.setT=t=>FX3['belt-track'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

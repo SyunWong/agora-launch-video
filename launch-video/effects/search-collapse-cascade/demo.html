@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>search-collapse-cascade</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* search-collapse-cascade: a search pill types, collapses into an icon that docks in a toolbar, then list rows cascade in (v7 #7) */
+FX2['search-collapse-cascade']={period:4.5,build(s){const pill=card(s,560,490,800,100,50);const q=label(pill,80,30,'',36,520);abs(pill,'left:26px;top:28px',glyph('chat',44,C.g1));
+  const chip=abs(s,`left:0;top:0;width:90px;height:90px;border-radius:24px;background:${C.blue};display:flex;align-items:center;justify-content:center`,glyph('chat',48,'#000',2.4));
+  const bar_=card(s,140,260,110,560,30);const rows=[0,1,2,3,4].map(i=>{const r=card(s,380+i*60,180+i*150,1100,130,24);tile(r,80,['mic','chat','phone','wave','bolt'][i],'left:26px;top:24px');bar(r,130,36,300,16,'#333');bar(r,130,72,460,12);return r;});
+  const stat=abs(s,'inset:0');label(stat,300,400,'Support calls',44,700);label(stat,1300,380,'24 today',72,700);label(stat,300,480,'Billing  |  Bookings  |  Hand-off',36,520,C.g2);return {pill,q,chip,bar_,rows,stat};},
+  set(S,t){const p=mod(t-2.0,4.5);// 0-1.0 type; 1.17 collapse; 1.67 dock; 2.0 cascade; 3.5 blur to stat; 3.67-4.5 stat
+    show(S.pill,p<1.3?1-seg(p,1.17,1.3):0);typed(S.q,'missed calls',p/0.06);const c=eio(seg(p,1.17,1.4)),d=eio(seg(p,1.6,1.9));show(S.chip,p>=1.17&&p<3.4?1:0);tr(S.chip,lerp(lerp(1270,915,c),150,d),lerp(495,495,c)+lerp(0,-200,d),lerp(0.6,1,c));
+    show(S.bar_,p>=1.6&&p<3.5?eo(seg(p,1.6,1.8)):0);S.rows.forEach((r,i)=>{const a=eo(seg(p,1.9+i*0.12,2.25+i*0.12));const o=seg(p,3.3,3.5);show(r,a*(1-o));tr(r,(1-a)*300,(1-a)*-40);r.style.filter=`blur(${o*12}px)`;});
+    const st=eo(seg(p,3.55,3.8))*(1-seg(p,4.4,4.5));show(S.stat,p>=3.55?st:0);}};
+</script>
+<script>
+// search-collapse-cascade: loop 4.5 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['search-collapse-cascade'].build(s);
+  window.setT=t=>FX['search-collapse-cascade'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

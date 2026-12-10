@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>button-press</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 28 ---------- button-press: cursor arrives, button presses in, turns blue, a thin ring eases out (ref v4 #5) */
+FX['button-press']={period:2.33,build(s){const b=abs(s,`left:${960-170}px;top:${540-60}px;width:340px;height:120px;border-radius:60px;background:${C.panel};border:1.5px solid ${C.line2};box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:16px;`+txt(44,700),glyph('phone',40,C.w)+'Call');
+  const ring=abs(s,`left:${960-170}px;top:${540-60}px;width:340px;height:120px;border-radius:60px;border:2px solid ${C.blue};box-sizing:border-box`);const cur=abs(s,'left:0;top:0',CURSOR);return {b,ring,cur};},
+  set(S,t){const p=mod(t-0.9,2.33);// press at p=0
+    const ap=mod(p+0.4,2.33);const cx=lerp(1240,1010,eio(seg(ap,0,0.4)))+lerp(0,230,eio(seg(ap,0.95,1.35)));const cy=lerp(760,560,eio(seg(ap,0,0.4)))+lerp(0,200,eio(seg(ap,0.95,1.35)));tr(S.cur,cx,cy);
+    const press=p<0.12?Math.sin(p/0.12*Math.PI):0;const on=p<1.18;S.b.style.transform=`scale(${1-0.05*press})`;S.b.style.background=on?C.blue:C.panel;S.b.style.borderColor=on?C.blue:C.line2;S.b.style.color=on?'#000':C.w;S.b.querySelector('svg').setAttribute('stroke',on?'#000':C.w);
+    const r=seg(p,0.05,0.45);show(S.ring,r>0&&r<1?1-r:0);S.ring.style.transform=`scale(${lerp(1,1.22,eo(r))})`;}};
+</script>
+<script>
+// button-press: loop 2.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['button-press'].build(s);
+  window.setT=t=>FX['button-press'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

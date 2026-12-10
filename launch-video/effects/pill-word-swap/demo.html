@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>pill-word-swap</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['pill-word-swap']={period:3.95,build(s){const ring=abs(s,`left:560px;top:140px;width:800px;height:800px;border-radius:400px;border:28px solid #14283A;box-sizing:border-box`);const ring2=abs(s,`left:620px;top:200px;width:680px;height:680px;border-radius:340px;border:4px solid ${C.blue};box-sizing:border-box;border-right-color:transparent;border-bottom-color:transparent`);
+  const pill=card(s,520,480,880,140,70,'#000',`border-color:${C.line2}`);abs(pill,`left:30px;top:40px;width:60px;height:60px;border-radius:30px;background:${C.g1}`);const W=['Lanterns','Journals','Gardens'].map(w=>{const L=[...w].map(ch=>label(pill,0,32,ch,72,700));return {w,L};});return {ring,ring2,W};},
+  set(S,t){const p=mod(t-0.93,3.95);S.ring2.style.transform=`rotate(${t*90}deg)`;S.ring.style.transform=`scale(${1+0.03*Math.sin(t*2)})`;const sch=[[0,1.2],[1.25,2.45],[2.5,3.7]];
+    S.W.forEach((o,k)=>{const [a,b]=sch[k];let x=130;o.L.forEach((l,i)=>{const at=a+i*0.05;const inn=eo(seg(p,at,at+0.25)),out=seg(p,b-0.2+i*0.02,b+i*0.02);show(l,inn*(1-out));l.style.filter=`blur(${((1-inn)*8+out*8).toFixed(1)}px)`;tr(l,x,(1-inn)*30-out*20);x+=tw(l.textContent,72,700);});});}};
+</script>
+<script>
+// pill-word-swap: loop 3.95 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['pill-word-swap'].build(s);
+  window.setT=t=>FX3['pill-word-swap'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

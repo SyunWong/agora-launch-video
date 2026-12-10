@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>line-draw</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* line-draw: a line chart draws left to right, the area fills, the end point pops; it fades and redraws (v8 #6) */
+FX2['line-draw']={period:2.33,build(s){const pts='0,500 160,440 300,470 460,330 600,370 780,220 960,120 1160,30';const sv=svgBox(s,'position:absolute;left:360px;top:240px',1200,600,`<polygon points="${pts} 1160,600 0,600" fill="${C.blue}" opacity="0.18"/><polyline points="${pts}" fill="none" stroke="${C.blue}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/><circle cx="1160" cy="30" r="16" fill="${C.cyan}"/>`);
+  return {sv,area:sv.children[0],line:sv.children[1],dot:sv.children[2]};},
+  set(S,t){const p=mod(t-1.67,2.33);const d=eio(seg(p,0,0.95));const f=1-seg(p,1.83,2.15);S.line.setAttribute('stroke-dashoffset',1-d);S.line.style.opacity=f;
+    S.area.style.opacity=0.18*eo(seg(p,0.6,1.0))*f;S.area.style.clipPath=`inset(0 ${100-d*100}% 0 0)`;const k=back(seg(p,1.1,1.3));S.dot.style.opacity=p>=1.1?f:0;S.dot.style.transformOrigin='1160px 30px';S.dot.style.transform=`scale(${lerp(0.2,1,k)})`;}};
+</script>
+<script>
+// line-draw: loop 2.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['line-draw'].build(s);
+  window.setT=t=>FX['line-draw'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

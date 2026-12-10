@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>word-to-image</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['word-to-image']={period:3.2,build(s){const W=abs(s,'left:510px;top:350px;width:900px;height:380px;transform-origin:50% 50%');const im=pic(W,0,0,900,380,7,10);
+  const cr=[[-14,-14],[886,-14],[-14,366],[886,366]].map(([x,y])=>label(W,x-6,y-14,'+',40,520,C.g1));
+  const words=[['Take',330,525],['the',570,665],['long',880,665],['way',1210,665],['home',1440,525]].map(([w,x,y])=>({e:label(s,x,y,w,40,700,C.w),x,y}));
+  const chip=abs(s,'left:880px;top:520px;display:flex;align-items:center;gap:14px');const ci=sq(chip,0,0,90,38,C.blue,8,'position:relative');label(chip,0,0,'and',48,700,C.w,SANS,'position:relative');
+  return {W,words,chip};},
+  set(S,t){const p=mod(t,3.2);const g=eo(seg(p,0.25,0.6)),o=eio(seg(p,2.3,2.65));const k=g*(1-o);
+    show(S.chip,p<0.27||p>2.62?1:0);show(S.W,p>0.25&&p<2.65?1:0);
+    S.W.style.transform=`perspective(1600px) rotateY(${lerp(28,0,g)+o*-12}deg) rotateX(${o*40}deg) rotateZ(${o*-8}deg) scale(${lerp(0.1,1,k)},${lerp(0.1,1,k)})`;
+    S.words.forEach((w,i)=>{const a=eo(seg(p,0.55+i*0.09,0.8+i*0.09))*(1-seg(p,2.15,2.3));show(w.e,a);tr(w.e,0,12*(1-a));});}};
+</script>
+<script>
+// word-to-image: loop 3.2 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['word-to-image'].build(s);
+  window.setT=t=>FX4['word-to-image'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

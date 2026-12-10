@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>rotating-word</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 18 ---------- rotating-word: the last word cycles; the old one erases, the new one lands in accent and cools (ref v3 #4) */
+FX['rotating-word']={period:3.33,build(s){const size=72;const pre=['agents','that'];const opts=['listen','speak','act'];
+  const P=wordLine(s,pre,size,520,540);const W=opts.map(o=>({t:o,L:[...o].map(ch=>({ch,e:abs(s,txt(size,520,C.cyan)+'left:0;top:0',ch),w:tw(ch,size,520)}))}));
+  const ic=tile(s,96,'wave');return {P,W,size,ic};},
+  set(S,t){const p=mod(t-1.0,3.33);const sch=[[0,0.67],[0.83,1.17],[1.33,2.17]];
+    const pre=S.P;const preW=tw('agents that ',S.size,520);
+    // which word, how many letters
+    let cur=-1,shown=0,age=0;sch.forEach(([a,b],k)=>{if(p>=a&&p<b+0.25){cur=k;age=p-a;const er=seg(p,b,b+0.18);shown=Math.ceil(S.W[k].L.length*(1-er));}});
+    const wW=cur>=0?S.W[cur].L.slice(0,shown).reduce((a,l)=>a+l.w,0):0;const total=preW+wW;const x0=960-total/2+40;
+    const preOn=p<2.42||p>=2.83;pre.place(0,x0+(preW-tw(' ',S.size,520))/2);pre.items.forEach((it,i)=>{show(it.e,(i===0||p<2.42||p>=3.0)?1:0);tr(it.e,it.x,pre.cy-40);});
+    S.W.forEach((w,k)=>{let x=x0+preW;w.L.forEach((l,i)=>{const on=k===cur&&i<shown;show(l.e,on?eo(seg(age,0,0.12)):0);l.e.style.color=k===cur?(age<0.12?C.cyan:`color-mix(in srgb, ${C.cyan} ${Math.round((1-seg(age,0.15,0.5))*100)}%, ${C.w})`):C.w;tr(l.e,x,pre.cy-40);x+=l.w;});});
+    tr(S.ic,x0-140,540-48+Math.sin(t*3)*4);}};
+</script>
+<script>
+// rotating-word: loop 3.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['rotating-word'].build(s);
+  window.setT=t=>FX['rotating-word'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

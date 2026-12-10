@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>list-restack</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['list-restack']={period:4.6,build(s){const W=card(s,410,170,1100,740,30);label(W,40,30,'Sketches',30,700);const T=['Paper studies','Quiet geometry','Evening colours','Small observations','Paper studies'];
+  const R=T.map((n,i)=>libRow(W,30,90+i*126,1040,n,'studio · notes',(24-i*3)+' pages'));return {W,R};},
+  set(S,t){const p=mod(t,4.6);const c=eio(seg(p,1.0,1.6))*(1-eio(seg(p,2.4,3.0))),f=eio(seg(p,2.4,3.2))*(1-eio(seg(p,3.8,4.4)));
+    S.W.style.borderColor=c>0.5?'transparent':C.line2;S.W.style.background=c>0.5?'transparent':C.panel;
+    S.R.forEach((r,i)=>{tr(r,f*i*60,c*(380-i*126)+f*(i*-86+60));show(r,c>0.6&&i>0?0:1);});}};
+</script>
+<script>
+// list-restack: loop 4.6 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['list-restack'].build(s);
+  window.setT=t=>FX4['list-restack'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

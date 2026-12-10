@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>logo-giant-word</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 12 ---------- logo-rise + giant-word: logo rises through a mask, lifts away, a giant word lands and shrinks to fit (ref v2 #7) */
+FX['logo-giant-word']={period:4.4,build(s){const mask=abs(s,'left:660px;top:430px;width:600px;height:220px;overflow:hidden');const logo=el('img','position:absolute;left:0;top:10px;width:600px',mask);logo.src='../../templates/recipes-v21/agora_logo.png';
+  const W='build',big=abs(s,txt(420,700)+'left:0;top:0;transform-origin:0 50%',W);const bw=tw(W,420);
+  const blogo=el('img','position:absolute;left:0;top:0;width:600px;transform-origin:50% 50%',s);blogo.src='../../templates/recipes-v21/agora_logo.png';return {mask,logo,big,bw,blogo};},
+  set(S,t){const p=mod(t-0.08,4.4);const rise=eo(seg(p,0,0.2)),lift=ei(seg(p,1.25,1.42));
+    show(S.mask,p<1.42?1:0);tr(S.logo,-lerp(0,30,seg(p,0,1.25)),lerp(220,10,rise));tr(S.mask,0,-lift*500);
+    const g=seg(p,2.34,3.42);show(S.big,p>=2.34&&p<3.5?1:0);const sc=lerp(1,0.5,eio(seg(p,2.45,3.42)));tr(S.big,lerp(1920,960-S.bw*0.5/2,eo(g)),540-210,sc);
+    const r=p-3.5;const r2=p-(-0.08+4.4);show(S.blogo,r>=0&&r<0.9?1:0);const ks=eo(seg(r,0,0.35));tr(S.blogo,660,435,lerp(1.6,1,ks));}};
+// note: the second rise (before the loop restarts) re-uses the first part of the timeline.
+</script>
+<script>
+// logo-giant-word: loop 4.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['logo-giant-word'].build(s);
+  window.setT=t=>FX['logo-giant-word'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

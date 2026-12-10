@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>terminal-lift</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* terminal-lift: a terminal card types a prompt and a command, grows, then lifts away to reveal the result (v6 #9) */
+FX2['terminal-lift']={period:3.5,build(s){const R=abs(s,'inset:0');[[520,300,'bolt'],[1300,420,'phone'],[860,700,'mic']].forEach(([x,y,g])=>tile(R,120,g,`left:${x}px;top:${y}px`));
+  const c=card(s,460,0,1000,400,28,'#0A0A0A');const L1=label(c,40,40,'',32,400,C.g1,MONO,'width:920px;white-space:normal;line-height:1.5'),L2=label(c,40,190,'',32,400,C.cyan,MONO),L3=label(c,40,240,'',32,400,C.w,MONO,'width:920px;white-space:normal;line-height:1.5');
+  label(c,40,0,'',1);const foot=label(c,40,0,'agents/support',22,400,C.g3,MONO);return {R,c,L1,L2,L3,foot};},
+  set(S,t){const p=mod(t,3.5);typed(S.L1,'Sort today’s calls by topic and brief each owner',p/0.02);typed(S.L2,'agora agent run triage',(p-1.0)/0.025);typed(S.L3,'"3 topics, 12 calls, owners notified"',(p-1.6)/0.02);
+    const h=p<1.0?260:(p<1.6?330:460);S.c.style.height=h+'px';S.foot.style.top=(h-50)+'px';const lift=ei(seg(p,2.2,2.6));tr(S.c,0,300-h/2+40-lift*900);show(S.R,eo(seg(p,2.35,2.7)));}};
+</script>
+<script>
+// terminal-lift: loop 3.5 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['terminal-lift'].build(s);
+  window.setT=t=>FX['terminal-lift'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

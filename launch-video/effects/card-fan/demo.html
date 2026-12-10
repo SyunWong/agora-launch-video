@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>card-fan</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['card-fan']={period:4.8,build(s){const K=[C.cyan,C.blue,'#1F1F1F'].map((c,i)=>sq(s,840,380,240,320,c,28,`border:2px solid ${C.line2};box-sizing:border-box;transform-origin:50% 90%`));return {K};},
+  set(S,t){const p=mod(t,4.8);const st=eio(seg(p,1.0,1.5)),fan=back(seg(p,3.0,3.5));const k=p<2.9?1-st:fan;
+    S.K.forEach((e,i)=>{const o=i-1;const single=p>1.5&&p<3.0&&i!==1;show(e,single?0:1);const turn=i===1?Math.sin(Math.PI*seg(p,1.8,2.6))*25:0;
+      e.style.transform=`translateX(${o*170*k}px) rotate(${o*14*k}deg) perspective(1200px) rotateY(${turn}deg)`;e.style.zIndex=i===1?3:1;});}};
+</script>
+<script>
+// card-fan: loop 4.8 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['card-fan'].build(s);
+  window.setT=t=>FX4['card-fan'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

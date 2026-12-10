@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>dot-to-button</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* dot-to-button: a live dot pulses, a button pops in and scales up; pressing it collapses it back to the dot (v6 #6) */
+FX2['dot-to-button']={period:2.17,build(s){const ring=abs(s,`left:910px;top:490px;width:100px;height:100px;border-radius:50px;border:3px solid ${C.blue};box-sizing:border-box`);
+  const b=abs(s,`left:0;top:0;height:120px;border-radius:60px;background:${C.panel};border:1.5px solid ${C.line2};box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;`+txt(56,700),'Start');return {ring,b};},
+  set(S,t){const p=mod(t-0.83,2.17);// p 0 pop small, 0.33 grow, 1.17 press, 1.34 dot
+    const isDot=p>=1.34;const g=back(seg(p,0.33,0.6));const press=seg(p,1.17,1.34);let w,h,sc;
+    if(!isDot){w=lerp(160,300,g);h=lerp(64,120,g);sc=lerp(0.6,1,eo(seg(p,0,0.15)));}else{w=lerp(300,90,eio(seg(p,1.34,1.5)));h=lerp(120,90,eio(seg(p,1.34,1.5)));sc=1;}
+    Object.assign(S.b.style,{width:w+'px',height:h+'px',borderRadius:h/2+'px',fontSize:(isDot?0:lerp(28,56,g))+'px',background:(press>0||isDot)?C.blue:C.panel});tr(S.b,960-w/2,540-h/2,sc);
+    const pul=isDot?Math.sin((p-1.34)*6)*0.5+0.5:0;show(S.ring,isDot?0.4+0.4*pul:0);S.ring.style.transform=`scale(${1+0.1*pul})`;}};
+</script>
+<script>
+// dot-to-button: loop 2.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['dot-to-button'].build(s);
+  window.setT=t=>FX['dot-to-button'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

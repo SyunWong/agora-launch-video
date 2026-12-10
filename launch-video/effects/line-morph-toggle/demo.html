@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>line-morph-toggle</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['line-morph-toggle']={period:2.0,build(s){const P=phone(s,560,1000);label(P.sc,40,110,'Support line',34,700);const v=label(P.sc,320,110,'',34,700,C.cyan);
+  const sv=svgBox(P.sc,'position:absolute;left:40px;top:240px',480,320,`<polyline fill="none" stroke="${C.blue}" stroke-width="5"/><circle r="10" fill="${C.blue}"/>`);
+  const tabs=['Day','Week','Month'].map((x,i)=>label(P.sc,60+i*150,600,x,28,700,C.g2));const pill=sq(P.sc,40,588,130,52,'#262626',26);P.sc.insertBefore(pill,tabs[0]);tr(P.f,680,40);return {P,v,ln:sv.children[0],dot:sv.children[1],tabs,pill};},
+  set(S,t){const p=mod(t-0.27,2.0);const k=eio(seg(p,0,0.48))*(1-eio(seg(p,1.0,1.48)));const A=i=>[i*20,120+i*6+Math.sin(i*0.9)*30],B=i=>[i*20,260-i*8+Math.sin(i*1.3)*26];
+    const pts=[];for(let i=0;i<=24;i++){const a=A(i),b=B(i);pts.push([a[0],lerp(a[1],b[1],k)]);}S.ln.setAttribute('points',pts.map(a=>a.join(',')).join(' '));S.dot.setAttribute('cx',pts[24][0]);S.dot.setAttribute('cy',pts[24][1]);
+    S.v.textContent='$'+(4.30+k*0.05).toFixed(2);tr(S.pill,k*150,0);S.tabs.forEach((e,i)=>e.style.color=(i===Math.round(k))?C.w:C.g2);}};
+</script>
+<script>
+// line-morph-toggle: loop 2.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['line-morph-toggle'].build(s);
+  window.setT=t=>FX3['line-morph-toggle'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

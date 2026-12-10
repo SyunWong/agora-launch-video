@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>screen-to-device</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* screen-to-device: the app window shrinks into a monitor icon for a caption beat, then the screen grows back to full (v6 #8) */
+FX2['screen-to-device']={period:5.0,build(s){const W=appWindow(s,1400,780);const cap=label(s,0,940,'Three fields. <span style="color:'+C.blue+'">Zero typing.</span>',60,700,C.w,SANS,'width:1920px;text-align:center');
+  const mon=abs(s,'left:810px;top:330px',`<svg width="300" height="300" viewBox="0 0 24 24" fill="none" stroke="${C.w}" stroke-width="1.4"><rect x="2" y="3" width="20" height="13" rx="1.5" fill="${C.blue}"/><path d="M8 21h8M12 16v5"/></svg>`);
+  const cap2=label(s,0,720,'Booked in under a minute',60,700,C.w,SANS,'width:1920px;text-align:center');return {W,cap,mon,cap2};},
+  set(S,t){const p=mod(t-1.83,5.0);// 0 shrink, 1.33 grow back
+    const shr=eio(seg(p,0,0.33)),gro=eio(seg(p,1.33,1.67));const small=p<1.33;S.W.win.style.transformOrigin='50% 50%';
+    const sc=small?lerp(1,0.16,shr):lerp(0.16,1,gro);tr(S.W.win,260,100+(small?lerp(0,-60,shr):lerp(-60,0,gro)),sc);show(S.W.win,small?1-seg(p,0.25,0.33):(p>=1.33?seg(p,1.33,1.4):0));
+    show(S.mon,p>=0.25&&p<1.45?1:0);const c2=eo(seg(p,0.5,0.9));show(S.cap2,small?c2:0);S.cap2.style.filter=`blur(${(1-c2)*10}px)`;
+    const c=eo(seg(p,3.5,3.9));show(S.cap,p<0.2||p>3.5?(p<0.2?1-seg(p,0,0.2):c):0);}};
+</script>
+<script>
+// screen-to-device: loop 5.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['screen-to-device'].build(s);
+  window.setT=t=>FX['screen-to-device'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

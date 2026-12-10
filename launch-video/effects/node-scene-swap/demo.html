@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>node-scene-swap</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* node-scene-swap: connected cards blur out, the title retypes, new nodes fade in on their connectors (v5 #4) */
+FX2['node-scene-swap']={period:3.0,build(s){const mk=(title,nodes)=>{const g=abs(s,'inset:0');const T=label(g,0,330,'',64,700,C.w,SANS,'width:1920px;text-align:center');
+    const inp=card(g,660,430,600,84,20);label(inp,30,24,title[1],30,520,C.g1);
+    const N=nodes.map(([x,y,ic])=>{const n=card(g,x,y,220,140,22);tile(n,64,ic,'left:24px;top:38px');bar(n,104,52,90,12,'#333');bar(n,104,78,60,10);return n;});
+    const L=svgBox(g,'position:absolute;left:0;top:0',1920,1080,nodes.map(([x,y])=>`<path d="M960 560 C ${(960+x)/2} 560, ${(960+x)/2} ${y+70}, ${x+110} ${y+70}" stroke="${C.g3}" stroke-dasharray="8 10" stroke-width="3" fill="none"/>`).join('')).parentNode;g.insertBefore(L,g.firstChild);
+    return {g,T,N,L,title:title[0]};};
+  return {A:mk(['Compose','Draft the greeting'],[[260,120,'mic'],[1440,120,'chat'],[260,800,'wave'],[1440,800,'phone']]),B:mk(['Organize','Group calls by topic'],[[560,640,'chat'],[1140,640,'bolt']])};},
+  set(S,t){const p=mod(t-1.5,3.0);const inB=p<1.0;
+    [['A',!inB],['B',inB]].forEach(([k,on])=>{const G=S[k];const q=k==='B'?p:p-1.0;show(G.g,on?1:0);if(!on)return;
+      typed(G.T,G.title,q<0.05?0:q/0.05);G.N.forEach((n,i)=>{const a=eo(seg(q,0.1+i*0.08,0.4+i*0.08))*(1-seg(q,k==='A'?1.8:0.85,k==='A'?1.98:1.0));show(n,a);n.style.filter=`blur(${(1-a)*10}px)`;});
+      show(G.L,eo(seg(q,0.1,0.4))*(1-seg(q,k==='A'?1.8:0.85,k==='A'?1.98:1.0)));});}};
+</script>
+<script>
+// node-scene-swap: loop 3.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['node-scene-swap'].build(s);
+  window.setT=t=>FX['node-scene-swap'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

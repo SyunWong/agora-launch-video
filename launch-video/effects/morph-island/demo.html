@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>morph-island</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 32 ---------- morph-island: one container morphs: button → spinner → tick → progress pill → player card → slider (ref v4 #9) */
+FX['morph-island']={period:5.3,build(s){const box=abs(s,`left:0;top:0;background:${C.panel};border:1.5px solid ${C.line2};box-sizing:border-box;overflow:hidden`);
+  const L={gen:abs(box,txt(40,700)+'left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center','Generate'),
+    sp:abs(box,'left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center',`<svg width="56" height="56" viewBox="0 0 64 64"><path d="M32 6a26 26 0 0 1 26 26" stroke="${C.blue}" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`),
+    ck:abs(box,'left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center',glyph('check',56,C.cyan,3.5)),
+    prog:abs(box,'left:0;top:0;width:100%;height:100%'),card:abs(box,'left:0;top:0;width:100%;height:100%'),vol:abs(box,'left:0;top:0;width:100%;height:100%')};
+  tile(L.prog,70,'mic','left:18px;top:13px');abs(L.prog,txt(30,700)+'left:106px;top:18px','Support agent');const pt=abs(L.prog,txt(24,520,C.g2)+'left:106px;top:58px','Rendering · 40%');
+  tile(L.card,110,'mic','left:40px;top:40px');abs(L.card,txt(40,700)+'left:176px;top:52px','Support agent');abs(L.card,txt(28,520,C.g2)+'left:176px;top:104px','Live call · Agora');
+  abs(L.card,`left:40px;top:200px;width:520px;height:8px;border-radius:4px;background:#262626`);const bar=abs(L.card,`left:40px;top:200px;height:8px;border-radius:4px;background:${C.blue}`);const knob=abs(L.card,`left:0;top:192px;width:24px;height:24px;border-radius:12px;background:#fff`);
+  ['prev','pause','next'].forEach((g,i)=>abs(L.card,`left:${190+i*90}px;top:240px`,glyph(g,40,C.w)));
+  abs(L.vol,'left:30px;top:22px',glyph('vol',36,C.w));abs(L.vol,`left:90px;top:36px;width:360px;height:8px;border-radius:4px;background:#262626`);const vb=abs(L.vol,`left:90px;top:36px;height:8px;border-radius:4px;background:#fff`);
+  const cur=abs(s,'left:0;top:0',CURSOR);return {box,L,pt,bar,knob,vb,cur};},
+  set(S,t){const p=mod(t-0.5,5.3);// keyframes for size: [time,w,h,r]
+    const K=[[0,300,110,55],[0.15,110,110,55],[0.72,110,110,55],[0.95,420,96,48],[1.35,420,96,48],[1.55,600,330,40],[3.1,600,330,40],[3.35,500,80,40],[4.6,500,80,40],[4.8,300,110,55]];
+    let w=300,h=110,r=55;for(let i=0;i<K.length-1;i++){const [a,w1,h1,r1]=K[i],[b,w2,h2,r2]=K[i+1];if(p>=a&&p<=b){const k=eio(seg(p,a,b));w=lerp(w1,w2,k);h=lerp(h1,h2,k);r=lerp(r1,r2,k);}}
+    if(p>4.8){w=300;h=110;r=55;}
+    Object.assign(S.box.style,{width:w+'px',height:h+'px',borderRadius:r+'px'});tr(S.box,960-w/2,540-h/2);
+    const ph=(a,b,f=0.12)=>seg(p,a,a+f)*(1-seg(p,b-f,b));const blur=x=>`blur(${((1-x)*10).toFixed(1)}px)`;
+    const sets={gen:[-1,0.1],sp:[0.14,0.6],ck:[0.6,0.92],prog:[0.95,1.5],card:[1.55,3.2],vol:[3.3,4.75]};
+    for(const k in sets){let [a,b]=sets[k];let v=ph(a,b);if(k==='gen')v=Math.max(1-seg(p,0,0.1),seg(p,4.8,4.95));show(S.L[k],v);S.L[k].style.filter=blur(v);}
+    S.L.sp.firstChild.style.transform=`rotate(${p*720}deg)`;S.pt.textContent='Rendering · '+Math.round(lerp(40,85,seg(p,0.95,1.5)))+'%';
+    const sc=lerp(0.18,0.75,eio(seg(p,2.2,2.95)));S.bar.style.width=(520*sc)+'px';S.knob.style.left=(40+520*sc-12)+'px';
+    const v=lerp(0.7,0.1,eio(seg(p,3.6,3.9)))+lerp(0,0.9,eio(seg(p,3.95,4.4)));S.vb.style.width=(360*Math.min(1,v))+'px';
+    // cursor: presses Generate, scrubs the bar, drags the volume
+    let cx=1150,cy=700;const path=[[0,1150,700],[0.3,1010,560],[0.45,1010,560],[0.8,1250,760],[2.0,1250,760],[2.2,(960-300)+40+520*0.18,540-165+204],[2.95,(960-300)+40+520*0.75,540-165+204],[3.35,1100,640],[3.6,(960-250)+90+360*0.7,545],[3.9,(960-250)+90+36,545],[4.4,(960-250)+90+360,545],[4.7,1260,700],[5.3,1150,700]];
+    for(let i=0;i<path.length-1;i++){const [a,x1,y1]=path[i],[b,x2,y2]=path[i+1];if(p>=a&&p<=b){const k=eio(seg(p,a,b));cx=lerp(x1,x2,k);cy=lerp(y1,y2,k);}}tr(S.cur,cx,cy);}};
+</script>
+<script>
+// morph-island: loop 5.3 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['morph-island'].build(s);
+  window.setT=t=>FX['morph-island'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

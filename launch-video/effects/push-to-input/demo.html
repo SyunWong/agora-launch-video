@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>push-to-input</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* push-to-input: the camera pushes into the input while a prompt types; on send the thread scrolls up (v5 #3) */
+FX2['push-to-input']={period:3.33,build(s){const cam=abs(s,'left:0;top:0;width:1920px;height:1080px;transform-origin:960px 900px');
+  const th=abs(cam,'left:360px;top:0;width:1200px;height:1080px');const msgs=[];for(let i=0;i<6;i++){const m=card(th,i%2?0:400,120+i*170,800,130,24,i%2?'#141414':C.panel);bar(m,32,36,i%2?520:360,16,'#333');bar(m,32,74,i%2?640:420,12);msgs.push(m);}
+  const inp=card(cam,360,860,1200,150,30);const it=label(inp,40,40,'',34,520);const send=abs(inp,`right:32px;top:40px;width:70px;height:70px;border-radius:20px;background:${C.blue}`);return {cam,th,it,send};},
+  set(S,t){const p=mod(t-0.2,3.33);const str='Summarize today’s support calls';const pz=eio(seg(p,0.1,0.9))*(1-eio(seg(p,1.25,1.6)));
+    S.cam.style.transform=`scale(${lerp(1,1.35,pz)})`;typed(S.it,str,p<1.2?(p-0.2)/0.025:(p<1.25?99:0));
+    tr(S.th,0,-eio(seg(p,1.3,2.1))*340);S.send.style.background=p>1.15&&p<1.4?C.cyan:C.blue;}};
+</script>
+<script>
+// push-to-input: loop 3.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['push-to-input'].build(s);
+  window.setT=t=>FX['push-to-input'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

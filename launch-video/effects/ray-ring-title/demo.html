@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ray-ring-title</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['ray-ring-title']={period:3.53,build(s){const N=120;const g=svgBox(s,'left:0;top:0',1920,1080,[...Array(N)].map(()=>`<line stroke="#3A3A3A" stroke-width="4" stroke-linecap="round"/>`).join(''));
+  return {L:[...g.querySelectorAll('line')],ti:label(s,0,512,'',56,700,C.w,SANS,'width:1920px;text-align:center')};},
+  set(S,t){const p=mod(t,3.53);const app=eo(seg(p,0.35,0.8)),open=eio(seg(p,1.2,1.6)),out=ei(seg(p,2.6,3.1));const sy=lerp(0.32,1,open);const r0=lerp(700,420,app)+out*600,r1=r0+lerp(60,240,app);
+    S.L.forEach((l,i)=>{const a=i/S.L.length*Math.PI*2+p*0.12;const c=Math.cos(a),sn=Math.sin(a);l.setAttribute('x1',960+c*r0);l.setAttribute('y1',540+sn*r0*sy);l.setAttribute('x2',960+c*r1);l.setAttribute('y2',540+sn*r1*sy);});
+    S.L[0].parentNode.style.opacity=app*(1-out);if(p<1.3)typed(S.ti,'Pick a home for',(p-0.5)*24);else typed(S.ti,'Scene shelf',(p-1.4)*24);show(S.ti,p>0.45&&p<2.8?1:0);}};
+</script>
+<script>
+// ray-ring-title: loop 3.53 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['ray-ring-title'].build(s);
+  window.setT=t=>FX4['ray-ring-title'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

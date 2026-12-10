@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>phone-rise-ticker</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* phone-rise-ticker: a phone rises slowly while a figure ticks; it fades away and rises again (v7 #4) */
+FX2['phone-rise-ticker']={period:3.17,build(s){const P=phone(s,900,1300);const n=card(P.sc,40,120,800,150,30,'#1A1A1A');tile(n,80,'phone','left:26px;top:35px');label(n,130,34,'Agora',30,700);label(n,130,80,'Weekly: 1,240 calls handled, up 12%',24,520,C.g1);
+  const v=label(P.sc,40,320,'',96,700);label(P.sc,40,440,'Calls this week',28,520,C.g2);svgBox(P.sc,'position:absolute;left:40px;top:540px',800,300,`<path d="M0 240 L100 200 L200 220 L300 150 L400 170 L500 90 L600 110 L700 40 L800 60" stroke="${C.blue}" stroke-width="5" fill="none"/>`);return {P,v};},
+  set(S,t){const p=mod(t,3.17);const r=eo(seg(p,0,2.0));const out=seg(p,2.0,2.6);tr(S.P.f,510,lerp(700,250,r));show(S.P.f,1-out);S.P.f.style.filter=`blur(${out*12}px)`;S.v.textContent=(1229+Math.round(eo(seg(p,0,1.1))*19)).toLocaleString('en-US');}};
+</script>
+<script>
+// phone-rise-ticker: loop 3.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['phone-rise-ticker'].build(s);
+  window.setT=t=>FX['phone-rise-ticker'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

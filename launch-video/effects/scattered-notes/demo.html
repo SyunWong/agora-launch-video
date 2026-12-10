@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>scattered-notes</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['scattered-notes']={period:7,build(s){const R=rnd(17);const D=[...Array(60)].map((_,i)=>{const u=i/18;const tr_=i<18;return {e:sq(s,0,0,10,10,i%5?C.w:'#5E5E5E',99),x:tr_?lerp(520,1040,u)+Math.sin(u*5)*120:120+R()*1680,y:tr_?lerp(820,360,u)+Math.cos(u*4)*60:100+R()*840,r:tr_?10+R()*16:8+R()*40,d:tr_?i*0.12:2.6+(i-18)*0.06};});
+  const N=[['one more note, right here',1080,330,0.8],['pin the quiet ones too',300,600,1.6],['come back to this later',1180,700,2.4]].map(([s_,x,y,d])=>({e:label(s,x,y,'',22,400,C.g1,MONO),s:s_,d}));
+  label(s,0,1000,'scattered notes',22,400,C.g3,MONO,'width:1920px;text-align:center');return {D,N};},
+  set(S,t){const p=mod(t,7);const o=seg(p,6.2,6.8);S.D.forEach(d=>{const a=back(seg(p,d.d,d.d+0.3));tr(d.e,d.x-d.r,d.y-d.r+(1-Math.min(1,a))*-60,1);d.e.style.width=d.e.style.height=d.r*2+'px';show(d.e,(a>0?Math.min(1,a):0)*(1-o));});
+    S.N.forEach(n=>{typed(n.e,n.s,(p-n.d)*30);show(n.e,1-o);});}};
+</script>
+<script>
+// scattered-notes: loop 7 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['scattered-notes'].build(s);
+  window.setT=t=>FX4['scattered-notes'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ranked-bars</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* ranked-bars: a mono headline drops in, then ranked rows draw their bars in a stagger; one row is highlighted (v8 #9) */
+FX2['ranked-bars']={period:5.4,build(s){const H=label(s,200,140,'',64,400,C.w,MONO,'white-space:pre;line-height:1.3');const rows=[['94%','Support agent',1],['81%','Tutor',.86],['76%','Concierge',.8,1],['59%','Receptionist',.62],['42%','Sales coach',.45],['27%','Translator',.3]].map(([pc,n,w,hi],i)=>{
+  const y=440+i*90;const a=label(s,200,y,pc,30,400,hi?C.w:C.g2,MONO);const b=bar(s,320,y+6,0,24,hi?C.blue:'#3A3A3A','border-radius:4px');const l=label(s,0,y,n,30,400,hi?C.w:C.g2,MONO);return {a,b,l,w};});return {H,rows};},
+  set(S,t){const p=mod(t-0.67,5.4);typed(S.H,'Calls resolved\nwithout hand-off',p/0.03);const out=ei(seg(p,4.4,4.7));
+    S.rows.forEach((r,i)=>{const a=seg(p,0.0+i*0.05,0.15+i*0.05);show(r.a,a);const g=eio(seg(p,0.5+i*0.08,0.95+i*0.08));r.b.style.width=(1100*r.w*g)+'px';show(r.l,g>0.3?1:0);tr(r.l,320+1100*r.w*g+24,0);
+      [r.a,r.b,r.l].forEach(e=>e.style.marginTop=(-out*900)+'px');});S.H.style.marginTop=(-out*900)+'px';}};
+</script>
+<script>
+// ranked-bars: loop 5.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['ranked-bars'].build(s);
+  window.setT=t=>FX['ranked-bars'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

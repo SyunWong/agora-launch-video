@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>chart-dolly-panel</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['chart-dolly-panel']={period:4.07,build(s){const cam=abs(s,'left:0;top:0;width:3600px;height:1080px');const R=rnd(4);let y=600;
+  for(let i=0;i<70;i++){y+=Math.sin(i*0.25)*26+(R()-0.5)*30;const up=R()>0.45;sq(cam,60+i*48,y-60,26,120,up?C.blue:'#5E5E5E',3);sq(cam,72+i*48,y-110,3,220,up?C.blue:'#5E5E5E');}
+  label(cam,120,120,'Support calls',56,700);label(cam,120,200,'24 today   |   Billing   |   Bookings',30,520,C.g2);
+  const pan=card(s,1460,80,420,920,30);['Preview','Agents','Transcripts','Export','Settings'].forEach((x,i)=>{const r=card(pan,30,40+i*110,360,84,18,i===2?C.blue:'#141414');label(r,28,26,x,28,700,i===2?'#000':C.w);});return {cam,pan};},
+  set(S,t){const p=mod(t-0.38,4.07);const x=-lerp(0,1700,eio(seg(p,0,1.6)))+lerp(0,1700,eio(seg(p,3.0,3.7)));const z=lerp(1,0.55,eio(seg(p,1.6,2.0)))*1+lerp(0,0.45,eio(seg(p,3.0,3.7)));
+    S.cam.style.transformOrigin='0 540px';S.cam.style.transform=`translate3d(${x}px,0,0) scale(${z})`;const pi=eo(seg(p,1.7,2.1))*(1-ei(seg(p,2.9,3.2)));tr(S.pan,(1-pi)*600,0);}};
+</script>
+<script>
+// chart-dolly-panel: loop 4.07 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['chart-dolly-panel'].build(s);
+  window.setT=t=>FX3['chart-dolly-panel'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

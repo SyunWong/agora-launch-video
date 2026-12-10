@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>card-dip</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* card-dip: the full-bleed screen dips back into a card, then returns (v5 #2) */
+FX2['card-dip']={period:3.0,build(s){const W=appWindow(s,1920,1080);W.win.style.borderRadius='0';return {W};},
+  set(S,t){const p=mod(t-2.1,3.0);const d=Math.sin(Math.PI*seg(p,0,0.75));const k=eio(d);S.W.win.style.transformOrigin='50% 50%';
+    S.W.win.style.borderRadius=lerp(0,40,k)+'px';tr(S.W.win,0,0,lerp(1,0.86,k));S.W.win.style.opacity=lerp(1,0.55,k);}};
+</script>
+<script>
+// card-dip: loop 3.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['card-dip'].build(s);
+  window.setT=t=>FX['card-dip'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

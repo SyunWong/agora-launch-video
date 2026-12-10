@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>status-list</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 22 ---------- status-list: cards land with a blur stagger, then status chips pop in order; second screen types into an input (ref v3 #8) */
+FX['status-list']={period:4.67,build(s){const rows=[['S','Support agent','Caller asked about billing','Answered'],['T','Tutor','Lesson 3 · 12 min','Saved'],['C','Concierge','Table for two, 8 pm','Booked']];
+  const head=abs(s,txt(64,700)+'left:0;top:0;width:1920px;text-align:center','Today’s <span style="color:'+C.blue+'">calls</span>');
+  const R=rows.map(([l,a,b,st],i)=>{const r=abs(s,`left:560px;top:${360+i*170}px;width:800px;height:140px;background:${C.panel};border:1.5px solid ${C.line2};border-radius:24px;box-sizing:border-box`);
+    abs(r,`left:32px;top:36px;width:68px;height:68px;border-radius:34px;background:#1F1F1F;display:flex;align-items:center;justify-content:center;`+txt(32,700,C.blue),l);
+    abs(r,txt(34,700)+'left:128px;top:34px',a);abs(r,txt(26,520,C.g2)+'left:128px;top:80px',b);
+    const chip=abs(r,`right:32px;top:44px;height:52px;padding:0 22px;border-radius:26px;border:1.5px solid ${C.cyan};display:flex;align-items:center;gap:8px;`+txt(26,520,C.cyan),glyph('check',26,C.cyan,2.5)+st);return {r,chip};});
+  const scr=abs(s,'inset:0');abs(scr,txt(64,700)+'left:0;top:330px;width:1920px;text-align:center','Start a <span style="color:'+C.blue+'">new agent</span>');
+  const inp=abs(scr,`left:560px;top:450px;width:800px;height:110px;background:${C.panel};border:1.5px solid ${C.line2};border-radius:24px;`);
+  const it=abs(inp,txt(38,400,C.w,MONO)+'left:36px;top:36px','');const car=abs(inp,`left:0;top:30px;width:3px;height:50px;background:${C.cyan}`);
+  return {head,R,scr,it,car};},
+  set(S,t){const p=mod(t-0.17,4.67);const listOn=p<2.5||p>4.4;const lb=seg(p,2.35,2.55);
+    show(S.head,listOn?1-lb:0);tr(S.head,0,250);S.head.style.filter=`blur(${lb*12}px)`;
+    S.R.forEach((r,i)=>{const k=eo(seg(p,i*0.17,i*0.17+0.4));show(r.r,listOn?k*(1-lb):0);r.r.style.filter=`blur(${((1-k)*10+lb*12).toFixed(1)}px)`;r.r.style.transform=`translate3d(0,${(1-k)*24}px,0)`;
+      const at=[0.5,0.83,1.5][i];const c=back(seg(p,at,at+0.22));show(r.chip,p>=at?1:0);r.chip.style.transform=`scale(${lerp(0.6,1,c)})`;});
+    const s2=eo(seg(p,2.5,2.75))*(1-seg(p,4.2,4.4));show(S.scr,s2);S.scr.style.filter=`blur(${((1-s2)*12).toFixed(1)}px)`;
+    const str='agora init my-agent';const n=clamp(Math.floor((p-2.85)/0.06),0,str.length);S.it.textContent=str.slice(0,n);S.car.style.left=(36+tw(str.slice(0,n),38,400,MONO)+4)+'px';show(S.car,Math.floor(p*2.5)%2?1:0.0001+ (n<str.length?1:0));}};
+</script>
+<script>
+// status-list: loop 4.67 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['status-list'].build(s);
+  window.setT=t=>FX['status-list'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

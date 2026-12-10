@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>wall-to-wireframe</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* wall-to-wireframe: a wall of tiles around an input turns to outlines; the next round flies the tiles back in (v6 #5) */
+FX2['wall-to-wireframe']={period:2.5,build(s){const R=rnd(3);const T=[];const xs=[[40,40,420,300],[490,40,500,240],[1020,40,420,300],[1470,40,410,420],[40,370,300,280],[370,310,300,200],[1470,490,410,300],[40,680,420,360],[490,700,560,340],[1080,620,360,420],[1470,820,410,220]];
+  xs.forEach(([x,y,w,h],i)=>{const c=card(s,x,y,w,h,24,'#141414');abs(c,`left:${w/2-40}px;top:${h/2-40}px`,glyph(['mic','chat','wave','phone','bolt','cam'][i%6],80,C.g3,1.6));T.push({c,x,y,w,h,dx:(x+w/2-960),dy:(y+h/2-540)});});
+  const inp=card(s,660,500,600,90,20,'#000');const it=label(inp,30,26,'',32,520);return {T,inp,it};},
+  set(S,t){const p=mod(t,2.5);// 0-0.5 typing+tiles in, 0.67 accent, 1.17 wireframe, 2.0 cut
+    typed(S.it,'Turn calls into notes',(p<2.0?p:0)/0.04);const wf=p>=1.17&&p<2.0;
+    S.T.forEach((o,i)=>{const k=back(seg(p,0.05+i*0.03,0.35+i*0.03));o.c.style.transform=`translate3d(${o.dx*(1-k)*0.6}px,${o.dy*(1-k)*0.6}px,0)`;show(o.c,p<2.0?Math.min(1,k*1.2):0);
+      o.c.style.background=wf?'transparent':(p>0.67?'#0F2236':'#141414');o.c.style.borderColor=wf?C.blue:C.line2;o.c.firstChild.style.opacity=wf?0:1;});
+    S.it.style.color=wf?C.cyan:C.w;}};
+</script>
+<script>
+// wall-to-wireframe: loop 2.5 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['wall-to-wireframe'].build(s);
+  window.setT=t=>FX['wall-to-wireframe'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

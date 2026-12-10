@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>letter-fade-wave</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 19 ---------- letter-fade-wave: letters fade up left to right, hold, fade away left to right (ref v3 #5) */
+FX['letter-fade-wave']={period:2.17,build(s){return {L:letterLine(s,'talking',200,700,C.blue,540)};},
+  set(S,t){const p=mod(t+0.15,2.17);S.L.L.forEach((l,i)=>{const a=seg(p,i*0.07,i*0.07+0.4),b=seg(p,0.95+i*0.06,0.95+i*0.06+0.35);show(l.e,a*(1-b));tr(l.e,l.x,S.L.cy);});}};
+</script>
+<script>
+// letter-fade-wave: loop 2.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['letter-fade-wave'].build(s);
+  window.setT=t=>FX['letter-fade-wave'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

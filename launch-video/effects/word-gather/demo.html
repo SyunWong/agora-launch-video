@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>word-gather</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 5 ---------- word-gather: words pop in one by one with wide gaps, then the gaps close (ref v1 #5, v2 #4) */
+FX['word-gather']={period:5,build(s){return gatherBuild(s,[['talk','to','your','app',['in','real'],['time']].flat().map(w=>w),['From',['one'],'prompt'],['to',['a','live'],'agent'],['to',['real'],['calls']]].map((ph,k)=>ph),84);},
+  set(S,t){const p=mod(t,5);const sched=[[0,1.62],[2.0,1.0],[3.17,0.72],[3.9,1.08]];
+    S.P.forEach((L,k)=>{const [st,d]=sched[k];const q=p-st;if(q<0||q>=d){L.items.forEach(it=>show(it.e,0));return;}gatherPhrase(L,q,d,{dy:k>=2?(i=>i?(i%2?-14:14):0):null});});}};
+// fix phrase colours for word-gather (accent the key words)
+FX['word-gather'].build=function(s){const A=x=>[x];return gatherBuild(s,[['talk','to','your','app',A('in'),A('real'),A('time')],['From',A('one'),'prompt'],['to',A('a'),A('live'),'agent'],['to',A('real'),A('calls')]],84);};
+FX['word-gather-b']={period:3.0,build(s){const A=x=>[x];return gatherBuild(s,[['Want','it',A('live'),A('today'),'?'],['your','agent','stays',A('in'),A('sync')]],84);},
+  set(S,t){const p=mod(t+1.33,3.0);const sched=[[0,1.5],[1.65,1.33]];S.P.forEach((L,k)=>{const [st,d]=sched[k];const q=p-st;if(q<0||q>=d){L.items.forEach(it=>show(it.e,0));return;}gatherPhrase(L,q,d);});}};
+</script>
+<script>
+// word-gather: loop 5.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['word-gather'].build(s);
+  window.setT=t=>FX['word-gather'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

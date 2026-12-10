@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>icon-marquee</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['icon-marquee']={period:4.53,build(s){const R=[0,1].map(r=>[...Array(14)].map((_,i)=>tile(s,150,ICONS[(i*3+r*5)%ICONS.length],'left:0;top:0')));return {R};},
+  set(S,t){const sh=mod(t,4.53)/4.53*2660;S.R.forEach((row,r)=>row.forEach((e,i)=>{const x=mod(i*190+(r?sh:-sh),2660)-300;tr(e,x,r?600:330);}));}};
+</script>
+<script>
+// icon-marquee: loop 4.53 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['icon-marquee'].build(s);
+  window.setT=t=>FX4['icon-marquee'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

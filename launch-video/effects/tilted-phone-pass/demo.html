@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>tilted-phone-pass</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* tilted-phone-pass: the caption slides off, a tilted phone sweeps up through frame while scrolling, then exits (v6 #3) */
+FX2['tilted-phone-pass']={period:5.5,build(s){const H=label(s,0,500,'Ship it <span style="color:'+C.cyan+'">today</span>',84,700);const hw=tw('Ship it today',84,700);
+  const P=phone(s,560,1120);const inner=abs(P.sc,'left:0;top:0;width:100%;height:2000px');label(inner,40,110,'Review & deploy',38,700);for(let i=0;i<8;i++){const c=card(inner,40,190+i*190,460,160,22,'#141414');bar(c,26,36,240,16,i===0?C.blue:'#333');bar(c,26,76,320,12);}return {H,hw,P,inner};},
+  set(S,t){const p=mod(t,5.5);const hx=p<0.7?lerp(960-S.hw/2,-900,ei(seg(p,0.3,0.7))):(p<5.0?lerp(1920,1250,eo(seg(p,2.0,2.5)))-lerp(0,290+S.hw/2-0,eio(seg(p,4.2,4.8))):lerp(960-S.hw/2,-900,ei(seg(p,5.2,5.5))));
+    tr(S.H,hx,0);if(p>4.8&&p<5.2)tr(S.H,960-S.hw/2,0);const k=eo(seg(p,1.67,2.6));const ex=ei(seg(p,4.2,4.9));
+    S.P.f.style.transform=`translate3d(${lerp(520,350,k)-ex*1400}px,${lerp(1200,0,k)}px,0) rotate(${lerp(-14,-6,k)+eio(seg(p,3.0,4.0))*4}deg)`;tr(S.inner,0,-eio(seg(p,2.6,4.0))*620);}};
+</script>
+<script>
+// tilted-phone-pass: loop 5.5 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['tilted-phone-pass'].build(s);
+  window.setT=t=>FX['tilted-phone-pass'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

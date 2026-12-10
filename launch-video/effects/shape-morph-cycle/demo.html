@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>shape-morph-cycle</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['shape-morph-cycle']={period:3.2,build(s){return {e:abs(s,'left:830px;top:410px;width:260px;height:260px')};},
+  set(S,t){const st=[{r:[50,50,50,50],a:0,c:[9,157,253]},{r:[22,22,22,22],a:90,c:[255,255,255]},{r:[50,50,50,0],a:135,c:[160,250,255]},{r:[50,50,50,50],a:180,c:[9,157,253]}];
+    const p=mod(t,3.2),i=Math.min(2,Math.floor(p/0.8)),k=eio(seg(p-i*0.8,0.45,0.8)),A=st[i],B=st[i+1];
+    const r=A.r.map((v,j)=>lerp(v,B.r[j],k)),c=A.c.map((v,j)=>Math.round(lerp(v,B.c[j],k)));const sq_=1+0.08*Math.sin(Math.PI*k);
+    S.e.style.borderRadius=r.map(v=>v+'%').join(' ');S.e.style.background=`rgb(${c})`;S.e.style.transform=`rotate(${lerp(A.a,B.a,k)}deg) scale(${sq_},${2-sq_})`;}};
+</script>
+<script>
+// shape-morph-cycle: loop 3.2 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['shape-morph-cycle'].build(s);
+  window.setT=t=>FX4['shape-morph-cycle'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>pixel-crossfade</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['pixel-crossfade']={period:3.0,build(s){const A=scene(s,'Scene one',0);const B=scene(s,'Scene two',1);const G=[];for(let y=0;y<9;y++)for(let x=0;x<16;x++)G.push({e:sq(s,x*120,y*120,120,120,'#1F1F1F'),k:((x*7+y*13)%17)/17});return {A,B,G};},
+  set(S,t){const p=mod(t-0.4,3.0);const ph=p<1.5;show(S.A,ph?1:0);show(S.B,ph?0:1);const q=p%1.5;S.G.forEach(g=>show(g.e,(q>1.2&&q-1.2>g.k*0.25)||(q<0.25&&q<0.25-g.k*0.25)?1:0));}};
+</script>
+<script>
+// pixel-crossfade: loop 3.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['pixel-crossfade'].build(s);
+  window.setT=t=>FX3['pixel-crossfade'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

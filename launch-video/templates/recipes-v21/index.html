@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"MiSans";src:url(misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(mono.woff2) format("woff2");}
+.mono,.code,.term,#hUrl{font-family:"Mono"!important;font-weight:400!important}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000000}
+body{font-family:"MiSans";font-weight:520;color:#FFFFFF;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:absolute;inset:0;overflow:hidden}
+canvas#dots{position:absolute;inset:0}
+.scene{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
+.layer{position:absolute;will-change:transform,opacity}
+#logo{position:absolute;left:74px;top:52px;width:100px;z-index:50}
+.grad{color:#099DFD}
+.blue{color:#099DFD}
+.teal{color:#A0FAFF}
+.panel{background:#0F0F0F;border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04)}
+.sub{background:#0A0A0A;border:1px solid rgba(255,255,255,.07);border-radius:16px}
+.muted{color:#8F8F8F}
+.dim{color:#5E5E5E}
+/* caption */
+#cap{position:absolute;left:50%;top:934px;height:62px;transform:translateX(-50%);z-index:40;white-space:nowrap;
+ padding:0 32px;border-radius:31px;background:rgba(12,12,12,.88);border:1px solid rgba(255,255,255,.10);
+ font-size:29px;line-height:60px;letter-spacing:-.1px;font-weight:520;color:#EEEEEE;opacity:0}
+/* chips */
+.chip{position:absolute;display:flex;align-items:center;gap:10px;padding:0 18px;height:46px;border-radius:23px;
+ background:#0F0F0F;border:1px solid rgba(255,255,255,.09);font-size:20px;color:#CCCCCC;white-space:nowrap;will-change:transform,opacity}
+.chip svg{width:18px;height:18px;stroke:#A0FAFF}
+/* cards */
+.card{position:absolute;width:372px;height:176px;border-radius:20px;background:#0F0F0F;border:1px solid rgba(255,255,255,.08);padding:26px 26px;will-change:transform}
+.card .ic{width:44px;height:44px;border-radius:12px;background:rgba(9,157,253,.10);display:flex;align-items:center;justify-content:center}
+.card .ic svg{width:22px;height:22px;stroke:#099DFD}
+.card h4{font-size:24px;font-weight:700;margin-top:18px;letter-spacing:-.2px}
+.card p{font-size:17px;color:#838383;margin-top:6px}
+.card .st{font-family:"Mono";position:absolute;right:24px;top:28px;font-size:14px;color:#5E5E5E;display:flex;align-items:center;gap:8px;letter-spacing:.3px}
+.card .st i{width:8px;height:8px;border-radius:4px;background:#A0FAFF;display:block}
+.card .hl{position:absolute;inset:-1px;border-radius:20px;border:1.5px solid #099DFD;opacity:0;box-shadow:0 0 0 4px rgba(9,157,253,.10)}
+svg{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* conversation */
+.msg{position:absolute;left:0;right:0;will-change:transform,opacity}
+.who{font-size:15px;color:#727272;margin-bottom:8px}
+.bub{font-size:20px;line-height:30px;color:#DDDDDD}
+.ubub{display:inline-block;float:right;padding:12px 18px;border-radius:14px;background:#161616;border:1px solid rgba(255,255,255,.09);font-size:19px;color:#E6E6E6}
+.code{font-size:22px;line-height:50px;color:#D9D9D9;letter-spacing:.2px}
+.code .ln{position:relative;padding-left:28px;height:50px}
+.code .ln .bg{position:absolute;left:0;right:0;top:3px;bottom:3px;border-radius:8px;background:rgba(160,250,255,.12);opacity:0}
+.code .ln span{position:relative}
+.term{font-size:25px;line-height:52px;color:#DBDBDB}
+.term .p{color:#A0FAFF}
+.check{display:flex;align-items:center;gap:16px;height:66px;font-size:22px;color:#DBDBDB;border-bottom:1px solid rgba(255,255,255,.05)}
+.check .bx{width:26px;height:26px;border-radius:13px;border:1.5px solid #3D3D3D;display:flex;align-items:center;justify-content:center}
+.check .bx svg{width:15px;height:15px;stroke:#000000;stroke-width:3}
+.check small{display:block;font-size:15px;color:#666666;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,255,255,.10);background:#0F0F0F;font-size:19px;color:#B3B3B3}
+.pill .d{width:18px;height:18px;border-radius:9px;border:1.5px solid #3D3D3D;display:flex;align-items:center;justify-content:center}
+.pill .d svg{width:11px;height:11px;stroke:#000000;stroke-width:3.2}
+</style></head>
+<body>
+<div id="stage">
+<canvas id="dots" width="1920" height="1080"></canvas>
+<img id="logo" src="agora_logo.png">
+
+<!-- A: chat box opening -->
+<div class="scene" id="sA">
+  <div class="layer" id="aHead" style="left:0;right:0;top:196px;text-align:center;font-size:112px;font-weight:700;letter-spacing:-3px;line-height:124px">
+    Got a <span class="grad">voice agent</span> to build?</div>
+  <div class="layer" id="aBox" style="left:440px;top:412px;width:1040px;height:182px;border-radius:30px;background:#0F0F0F;border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px rgba(0,0,0,.6)">
+    <div id="aType" style="position:absolute;left:36px;top:34px;font-size:31px;letter-spacing:-.3px;color:#EEEEEE;white-space:nowrap"></div>
+    <div style="position:absolute;left:34px;bottom:30px;display:flex;gap:12px">
+      <div style="width:54px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#B3B3B3"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7"/></svg></div>
+      <div class="aChip" style="height:42px;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,.12);font-size:19px;line-height:40px;color:#BDBDBD">Agora Skills</div>
+      <div class="aChip" style="height:42px;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,.12);font-size:19px;line-height:40px;color:#BDBDBD">Agora CLI</div>
+    </div>
+    <div id="aSend" style="position:absolute;right:34px;bottom:24px;width:54px;height:54px;border-radius:27px;background:#FFFFFF;display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:#000000;stroke-width:2.4"><path d="M12 19V5M6 11l6-6 6 6"/></svg></div>
+  </div>
+</div>
+
+<!-- B: chip cloud -->
+<div class="scene" id="sB">
+  <div class="layer" id="bHead" style="left:0;right:0;top:470px;text-align:center;font-size:92px;font-weight:700;letter-spacing:-2px;line-height:100px">
+    Popular <span class="grad">use cases</span>
+    <div style="font-size:26px;letter-spacing:0;font-weight:520;color:#8F8F8F;margin-top:14px;line-height:34px">from Agora Recipes</div>
+  </div>
+  <div id="bChips"></div>
+</div>
+
+<!-- C: card wall -->
+<div class="scene" id="sC">
+  <div class="layer" id="cWall" style="left:0;top:0;width:1920px;height:1080px;transform-origin:960px 520px">
+    <div style="position:absolute;left:170px;top:168px;font-size:30px;font-weight:700;letter-spacing:-.3px">Popular use cases <span class="muted" style="font-size:20px;font-weight:520;margin-left:12px">Agora Recipes</span></div>
+    <div id="cCards"></div>
+  </div>
+</div>
+
+<!-- D: customer support app -->
+<div class="scene" id="sD">
+  <div class="layer panel" id="dPanel" style="left:176px;top:118px;width:1568px;height:790px;border-radius:26px">
+    <div style="position:absolute;left:24px;top:24px;display:flex;align-items:center;gap:18px">
+      <div style="width:52px;height:52px;border-radius:14px;background:rgba(9,157,253,.12);border:1px solid rgba(9,157,253,.25);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:#099DFD">ICON_headset</svg></div><div style="font-size:30px;font-weight:700;letter-spacing:-.3px">Customer Support Assistant</div></div>
+    <div style="position:absolute;right:26px;top:22px" class="pill"><span style="width:9px;height:9px;border-radius:5px;background:#A0FAFF;display:block"></span><span class="mono" style="font-size:15px;letter-spacing:1.6px;color:#A0FAFF;font-weight:700">ANSWERS FROM AGORA DOCS, WITH THE SOURCE</span></div>
+    <div class="sub" style="position:absolute;left:20px;top:114px;width:888px;height:654px;padding:26px 30px">
+      <div style="font-size:28px;font-weight:700">Live conversation</div>
+      <div style="position:absolute;left:24px;right:24px;top:84px;bottom:24px;background:#050505;border-radius:10px;padding:22px 28px;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:24px;font-weight:700">Conversation</div>
+          <div style="font-size:14px;color:#8F8F8F;display:flex;gap:18px;align-items:center"><span>Demo session</span><span style="display:flex;align-items:center;gap:7px"><i style="width:8px;height:8px;border-radius:4px;background:#A0FAFF;display:block"></i>Connected</span></div></div>
+        <div style="position:relative;margin-top:26px;height:440px">
+          <div class="msg" id="dm1" style="top:0"><div class="who">Assistant</div><div class="bub">Hi. I can help you understand what Agora supports, plan an integration, or troubleshoot an error. What are you working on?</div></div>
+          <div class="msg" id="dm2" style="top:118px;text-align:right"><div class="who">You</div><div class="ubub" style="float:none">How do I build an Agora voice agent?</div></div>
+          <div class="msg" id="dm3" style="top:232px"><div class="who">Assistant</div><div class="bub">To build an Agora voice agent, you can start with the Voice agent quickstart documentation. It provides essential steps and guidance for getting started.</div>
+            <div style="font-size:18px;color:#099DFD;text-decoration:underline;margin-top:12px">Voice agent quickstart</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sub" style="position:absolute;left:928px;top:114px;width:620px;height:654px;padding:26px 30px">
+      <div style="font-size:28px;font-weight:700">Search Agora Docs through MCP</div>
+      <div class="muted mono" style="font-size:17px;margin-top:16px">app/api/support/documentation/route.ts</div>
+      <div class="code" id="dCode" style="position:absolute;left:30px;right:30px;top:134px;padding:16px 10px;border:1px solid rgba(255,255,255,.06);border-radius:12px;background:#0A0A0A">
+        <div class="ln"><div class="bg"></div><span>const response = await fetch(</span></div>
+        <div class="ln"><div class="bg"></div><span class="teal">&nbsp;&nbsp;AGORA_DOCS_ENDPOINT, {</span></div>
+        <div class="ln"><div class="bg"></div><span>&nbsp;&nbsp;&nbsp;&nbsp;method: 'POST',</span></div>
+        <div class="ln"><div class="bg"></div><span class="dim">&nbsp;&nbsp;&nbsp;&nbsp;// … JSON-RPC request body …</span></div>
+        <div class="ln"><div class="bg"></div><span>&nbsp;&nbsp;&nbsp;&nbsp;method: <span class="teal">'tools/call'</span>,</span></div>
+        <div class="ln"><div class="bg"></div><span>&nbsp;&nbsp;&nbsp;&nbsp;queries: variations,</span></div>
+      </div>
+      <div style="position:absolute;left:30px;bottom:30px;font-size:19px" class="teal">AGORA_DOCS_ENDPOINT = https://mcp.agora.io</div>
+    </div>
+  </div>
+</div>
+
+<!-- E: voice shopping app -->
+<div class="scene" id="sE">
+  <div class="layer panel" id="ePanel" style="left:176px;top:118px;width:1568px;height:790px;border-radius:26px">
+    <div style="position:absolute;left:24px;top:24px;display:flex;align-items:center;gap:18px">
+      <div style="width:52px;height:52px;border-radius:14px;background:rgba(9,157,253,.12);border:1px solid rgba(9,157,253,.25);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:#099DFD">ICON_bag</svg></div><div style="font-size:30px;font-weight:700;letter-spacing:-.3px">Voice Shopping Assistant</div></div>
+    <div class="sub" style="position:absolute;left:20px;top:114px;width:760px;height:654px;padding:26px 30px">
+      <div style="font-size:28px;font-weight:700">Picks</div>
+      <div class="muted" style="font-size:17px;margin-top:8px">Trail running shoes · ships in the US</div>
+      <div id="eItems" style="position:absolute;left:30px;right:30px;top:130px"></div>
+      <div style="position:absolute;right:30px;bottom:30px;text-align:right">
+        <div class="muted mono" style="font-size:16px;letter-spacing:1.4px">BUDGET</div>
+        <div id="eBudget" style="font-size:64px;font-weight:700;letter-spacing:-1px;line-height:76px">$150</div>
+      </div>
+    </div>
+    <div class="sub" style="position:absolute;left:800px;top:114px;width:748px;height:654px;padding:26px 30px;overflow:hidden">
+      <div style="font-size:28px;font-weight:700">Live conversation</div>
+      <div style="position:relative;margin-top:30px;height:520px">
+        <div class="msg" id="em1" style="top:0;text-align:right"><div class="ubub" style="float:none">Trail running shoes, delivered in the US, under $150.</div></div>
+        <div class="msg" id="em2" style="top:92px"><div class="bub">One sec, checking the catalog.</div></div>
+        <div class="msg" id="em3" style="top:160px"><div class="bub">Found three that ship in the US. Want a comparison?</div></div>
+        <div class="msg" id="em4" style="top:262px;text-align:right"><div class="ubub" style="float:none">Actually, keep it under $120.</div></div>
+        <div class="msg" id="em5" style="top:354px"><div class="bub">Got it. Trail runner B and C fit that budget.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- handles pills, shared over D/E -->
+<div class="scene" id="sP" style="z-index:30">
+  <div class="layer" id="pRow" style="left:0;right:0;top:44px;display:flex;justify-content:center;gap:14px"></div>
+</div>
+
+<!-- F: one command -->
+<div class="scene" id="sF">
+  <div class="layer" id="fHead" style="left:176px;top:150px;font-size:64px;font-weight:700;letter-spacing:-1.4px">One command.</div>
+  <div class="layer panel" id="fTerm" style="left:176px;top:268px;width:1010px;height:560px;padding:76px 44px 40px">
+    <div style="position:absolute;left:26px;top:26px;display:flex;gap:9px"><i style="width:13px;height:13px;border-radius:7px;background:#3D3D3D;display:block"></i><i style="width:13px;height:13px;border-radius:7px;background:#3D3D3D;display:block"></i><i style="width:13px;height:13px;border-radius:7px;background:#3D3D3D;display:block"></i></div>
+    <div class="term" id="fLines"></div>
+  </div>
+  <div class="layer panel" id="fCheck" style="left:1214px;top:268px;width:530px;height:560px;padding:30px 34px">
+    <div class="muted mono" style="font-size:16px;letter-spacing:1.4px;margin-bottom:8px">SETUP</div>
+    <div id="fChecks"></div>
+    <div style="position:absolute;left:34px;bottom:30px;display:flex;align-items:center;gap:18px">
+      <svg viewBox="0 0 60 60" style="width:60px;height:60px;transform:rotate(-90deg)"><circle cx="30" cy="30" r="25" stroke="#1F1F1F" stroke-width="5"/><circle id="fRing" cx="30" cy="30" r="25" stroke="#A0FAFF" stroke-width="5" stroke-dasharray="157.08" stroke-dashoffset="157.08"/></svg>
+      <div><div style="font-size:34px;font-weight:700;letter-spacing:-.5px">~<span id="fMin">10</span> minutes</div><div class="muted" style="font-size:16px">to a running agent</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- G: make it yours -->
+<div class="scene" id="sG">
+  <div class="layer" id="gHead" style="left:0;right:0;top:412px;text-align:center;font-size:120px;font-weight:700;letter-spacing:-3px;line-height:130px">
+    Make it <span class="grad">yours.</span></div>
+</div>
+
+<!-- H: end card -->
+<div class="scene" id="sH">
+  <div class="layer" id="hLogo" style="left:0;top:0;width:1920px;height:1080px">
+    <canvas id="hDots" width="1920" height="1080" style="position:absolute;left:0;top:0"></canvas>
+    <div id="hBr" style="position:absolute;left:0;top:0;font-size:130px;font-weight:400;color:#FFFFFF;line-height:130px">
+      <span id="hBrL" style="position:absolute;top:0">[</span><span id="hBrR" style="position:absolute;top:0">]</span></div>
+    <img id="hImg" src="agora_logo.png" style="position:absolute;width:380px;opacity:0">
+  </div>
+  <div class="layer" id="hQr" style="left:870px;top:640px;width:180px;text-align:center">
+    <div style="width:180px;height:180px;border-radius:12px;background:#fff;padding:5px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden"><img src="qr_src.png" style="width:170px;height:170px;display:block;image-rendering:pixelated;transform:scale(1.04)"></div>
+    <div class="muted" style="font-size:17px;margin-top:12px">Scan to open</div></div>
+  <div class="layer" id="hBar" style="left:658px;top:520px;width:604px;height:82px;border-radius:41px;background:#0F0F0F;border:1px solid rgba(255,255,255,.10);box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <svg viewBox="0 0 24 24" style="position:absolute;left:32px;top:29px;width:22px;height:22px;stroke:#A0FAFF"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <div id="hUrl" style="position:absolute;left:74px;top:0;line-height:82px;font-size:30px;white-space:nowrap"></div>
+    <div id="hGo" style="position:absolute;right:14px;top:13px;width:56px;height:56px;border-radius:28px;background:#FFFFFF;display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:#000000;stroke-width:2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+  </div>
+</div>
+
+<div id="cap"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;      // ease in-out cubic
+const eo=x=>1-Math.pow(1-x,4);                          // ease out quart
+const lerp=(a,b,x)=>a+(b-a)*x;
+const T_END=29.4;
+
+/* ---------- icons ---------- */
+const IC={
+ headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+ bag:'<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+ food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 6 0 8v10"/>',
+ plane:'<path d="M3 14l18-7-6 14-3-6z"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+ survey:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+ wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>',
+ shield:'<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+};
+document.querySelectorAll('svg').forEach(e=>{const m=e.innerHTML.match(/^ICON_(\w+)$/);if(m)e.innerHTML=IC[m[1]];});
+const svg=(k,extra='')=>`<svg viewBox="0 0 24 24" ${extra}>${IC[k]}</svg>`;
+const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+
+/* ---------- scenario data (all live on recipes.agora.io) ---------- */
+const SC=[
+ ['headset','Customer support','Answers from Agora docs'],
+ ['bag','Voice shopping','Keeps up when the budget changes'],
+ ['food','Takeout & delivery','Takes the food order by voice'],
+ ['plane','Travel booking','Plans and books the trip'],
+ ['key','Hotel reception','Check-in and guest requests'],
+ ['mic','Speaking coach','Multilingual practice partner'],
+ ['home','Real estate follow-up','Follows up on rental leads'],
+ ['survey','Feedback survey','Runs the service survey'],
+ ['wrench','Auto service','Books the vehicle service'],
+ ['shield','Financial verification','Verifies step by step'],
+ ['book','Course consultation','Answers course questions'],
+ ['bell','Event reminder','Reminds and confirms'],
+];
+
+/* ---------- build: B chips ---------- */
+// centre points, clustered in two rings around the headline (headline ≈ x550–1340, y415–560)
+const chipPos=[[740,282],[1190,282],[1480,345],[440,345],[965,345],[390,470],[1540,470],[500,625],[965,622],[1420,625],[740,692],[1190,692]];
+const bChips=$('bChips');
+SC.forEach((s,i)=>{const d=document.createElement('div');d.className='chip';d.innerHTML=svg(s[0])+s[1];
+ d.style.left=chipPos[i][0]+'px';d.style.top=chipPos[i][1]+'px';bChips.appendChild(d);});
+/* ---------- build: C cards ---------- */
+const cCards=$('cCards');const CX=170,CY=230,GX=396,GY=200;
+SC.forEach((s,i)=>{const d=document.createElement('div');d.className='card';
+ d.style.left=(CX+(i%4)*GX)+'px';d.style.top=(CY+Math.floor(i/4)*GY)+'px';
+ d.innerHTML=`<div class="hl"></div><div class="st"><i></i>Ready to run</div><div class="ic">${svg(s[0])}</div><h4>${s[1]}</h4><p>${s[2]}</p>`;cCards.appendChild(d);});
+/* ---------- build: E items ---------- */
+const ITEMS=[['Trail runner A','$139'],['Trail runner B','$112'],['Trail runner C','$96']];
+$('eItems').innerHTML=ITEMS.map((it,i)=>`<div class="eit" style="display:flex;align-items:center;gap:20px;height:96px;border-bottom:1px solid rgba(255,255,255,.06);will-change:opacity,transform">
+ <div style="width:58px;height:58px;border-radius:14px;background:${['#123049','#0F3A33','#1A2A3A'][i]}"></div>
+ <div style="flex:1"><div style="font-size:24px;font-weight:700">${it[0]}</div><div class="muted" style="font-size:16px;margin-top:4px">Ships in the US</div></div>
+ <div style="font-size:26px;font-weight:700">${it[1]}</div></div>`).join('');
+/* ---------- build: pills ---------- */
+const PILLS=['Interruptions','Waits','Changes of mind'];
+$('pRow').innerHTML=PILLS.map(p=>`<div class="pill"><span class="d">${CHECK}</span>${p}</div>`).join('');
+/* ---------- build: F ---------- */
+const CMDV=(new URLSearchParams(location.hash.slice(1))).get('cmd')||'4';
+const PROJ='my-demo',SLUG='agora-customer-support-assistant-demo';
+// [prompt, text, index where teal highlight starts (-1 none)]
+const LINES=CMDV==='4'
+ ?[['$ ',`agora init ${PROJ} --recipe ${SLUG}`,`agora init ${PROJ} `.length]]
+ :CMDV==='3'
+ ?[['$ ',`agora init ${PROJ} --recipe ${SLUG}`,`agora init ${PROJ} `.length],['$ ',`cd ${PROJ}`,-1],['$ ','pnpm install --frozen-lockfile',-1],['$ ','pnpm run dev',-1],['','Ready on http://localhost:3000',-2]]
+ :CMDV==='2'
+ ?[['$ ',`agora init ${PROJ} --recipe ${SLUG}`,`agora init ${PROJ} `.length],['$ ',`cd ${PROJ}`,-1],['$ ','pnpm install --frozen-lockfile',-1],['$ ','pnpm run dev',-1],['','Ready on http://localhost:3000',-2]]
+ :[['$ ',`agora init ${PROJ} \\`,-1],['    ',`--recipe ${SLUG}`,0],['$ ',`cd ${PROJ}`,-1],['$ ','pnpm install --frozen-lockfile',-1],['$ ','pnpm run dev',-1],['','Ready on http://localhost:3000',-2]];
+const LT=CMDV==='4'?[[19.55,20.5]]:CMDV!=='1'?[[19.55,20.6],[20.7,20.95],[21.0,21.3],[21.4,21.6],[22.1,22.3]]:[[19.55,20.15],[20.15,20.6],[20.7,20.95],[21.0,21.3],[21.4,21.6],[22.1,22.3]];
+$('fLines').innerHTML=LINES.map((l,i)=>`<div class="tl" style="height:52px;white-space:nowrap"><span class="p">${l[0].replace(/ /g,'&nbsp;')}</span><span class="tx"></span></div>`).join('');
+const CHECKS=[['Project created','from the recipe'],['Dependencies installed','pnpm'],['Credentials written','.env.local'],['Agent running','localhost:3000']];
+$('fChecks').innerHTML=CHECKS.map(c=>`<div class="check"><span class="bx">${CHECK}</span><div>${c[0]}<small>${c[1]}</small></div></div>`).join('');
+
+/* ---------- dot field ---------- */
+const cv=$('dots'),cx=cv.getContext('2d');const SP=24,NX=Math.ceil(1920/SP)+1,NY=Math.ceil(1080/SP)+1;
+const BLUE=[9,157,253],TEAL=[160,250,255];
+function corner(x,y,t,ox,oy,r){const d=Math.hypot(x-ox,y-oy);const v=clamp(1-d/r);return [v*v*1.0,0.85];}
+function wave(x,y,t,yc,amp,spd,wid){ // dot-matrix sound wave band
+  const env=Math.sin(Math.PI*clamp(x/1920))*1.0;
+  const a=amp*env*(0.55+0.45*Math.sin(x*0.006-t*spd*1.3))*(0.6+0.4*Math.sin(x*0.017+t*spd));
+  const dy=Math.abs(y-yc);const v=clamp(1-dy/Math.max(6,a))*env;return [v*wid,0.5+0.5*Math.sin(x*0.003+t*0.6)];}
+const FIELDS={
+ A:(x,y,t)=>corner(x,y,t,1920,1080,560),
+ B:(x,y,t)=>{const w=wave(x,y,t,860,120,2.2,0.95);return w;},
+ C:(x,y,t)=>{const c=corner(x,y,t,1920,1080,420);return [c[0]*0.7,0.8];},
+ D:(x,y,t)=>{const w=wave(x,y,t,1012,46,3.0,0.8);return w;},
+ F:(x,y,t)=>corner(x,y,t,1920,1080,520),
+ G:(x,y,t)=>{const w=wave(x,y,t,640,150,2.0,0.9);return w;},
+ H:(x,y,t)=>corner(x,y,t,1920,1080,620),
+};
+function drawDots(t,weights){
+  cx.clearRect(0,0,1920,1080);
+  for(let j=0;j<NY;j++){for(let i=0;i<NX;i++){const x=i*SP,y=j*SP;let s=0,m=0,W=0;
+    for(const k in weights){const w=weights[k];if(w<=0.001)continue;const r=FIELDS[k](x,y,t);s+=r[0]*w;m+=r[1]*w*r[0];W+=w*r[0];}
+    if(s<0.03)continue;m=W>0?m/W:0.5;s=clamp(s);
+    const col=[0,1,2].map(c=>Math.round(lerp(BLUE[c],TEAL[c],m)));
+    cx.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${(0.15+0.55*s).toFixed(3)})`;
+    cx.beginPath();cx.arc(x,y,0.8+3.0*s,0,6.2832);cx.fill();}}
+}
+
+function fmask(x,y){const dx=(x-960)/760,dy=(y-500)/300;return clamp((Math.sqrt(dx*dx+dy*dy)-0.55)/0.6);}
+function ffn(x,y,t){return Math.sin(x/260+t*.25)+Math.sin(y/210-t*.175)+Math.sin((x+y)/330+t*.135)+Math.sin(Math.hypot(x-1300,y-800)/180-t*.3);}
+const sst=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function drawFlow(t){cx.clearRect(0,0,1920,1080);cx.fillStyle="rgba(179,179,179,0.09)";
+  for(let y=12;y<1080;y+=24)for(let x=12;x<1920;x+=24){cx.beginPath();cx.arc(x,y,1.2,0,6.2832);cx.fill();}}
+/* ---------- scene windows [in, fullIn, fullOut, out] ---------- */
+const WIN={A:[-1,0,3.15,3.6],B:[3.2,3.7,6.75,7.2],C:[6.75,7.15,12.05,12.5],D:[12.1,12.55,15.6,15.9],E:[15.88,16.2,19.0,19.45],
+ P:[14.3,14.7,19.0,19.4],F:[19.05,19.5,23.25,23.7],G:[23.3,23.7,24.65,25.05],H:[24.7,25.1,99,100]};
+function wgt(k,t){const w=WIN[k];if(t<=w[0]||t>=w[3])return 0;if(t<w[1])return eio(seg(t,w[0],w[1]));if(t>w[2])return 1-eio(seg(t,w[2],w[3]));return 1;}
+
+/* ---------- captions (V5 voiceover) ---------- */
+const CAPS=[[0.05,3.35,'What if your next voice agent started from one that already works?'],
+ [3.45,6.95,'Agora Recipes cover the use cases people build most.'],
+ [7.05,12.25,'Customer support, voice shopping, food ordering, travel booking, and more.'],
+ [12.35,14.75,'Each recipe is tuned for its scenario,'],
+ [14.8,19.2,'so it handles interruptions, waits, and changes of mind right out of the box.'],
+ [19.35,23.45,'One command, about 10 minutes, and it’s running on your machine.'],
+ [23.6,28.1,'Then make it yours at recipes.agora.io.']];
+let capIdx=-2;
+function typeText(str,p){return str.slice(0,Math.round(str.length*clamp(p)));}
+
+function setT(t){
+  const W={};for(const k in WIN)W[k]=wgt(k,t);
+  for(const k in WIN){const el=$('s'+k);el.style.opacity=W[k].toFixed(4);el.style.visibility=W[k]>0?'visible':'hidden';}
+  drawFlow(t);
+
+  /* A */
+  { const hp=eo(seg(t,0.05,0.75));const bp=eo(seg(t,0.35,1.0));const out=eio(seg(t,3.1,3.6));
+    $('aHead').style.opacity=hp;$('aHead').style.transform=`translate3d(0,${(1-hp)*22-out*30}px,0)`;
+    $('aBox').style.opacity=bp;$('aBox').style.transform=`translate3d(0,${(1-bp)*26-out*30}px,0)`;
+    const str='Build a customer support voice agent I can talk to in my browser.';
+    const tp=seg(t,0.95,2.65);const n=Math.round(str.length*tp);const a=8,b=24; // "customer support" span
+    const esc=x=>x;let html=str.slice(0,Math.min(n,a))+(n>a?`<span class="blue">${str.slice(a,Math.min(n,b))}</span>`:'')+(n>b?str.slice(b,n):'');
+    const blink=tp<1||Math.floor(t*2.4)%2===0;
+    $('aType').innerHTML=html+(t<2.95&&blink?'<span style="display:inline-block;width:2.5px;height:34px;background:#099DFD;vertical-align:-6px;margin-left:2px"></span>':'');
+    const pr=seg(t,2.8,2.92)-seg(t,2.95,3.1);$('aSend').style.transform=`scale(${(1-0.1*Math.max(0,pr)).toFixed(4)})`;
+    const sent=eo(seg(t,2.9,3.2));$('aSend').style.background=`rgb(${Math.round(lerp(239,9,sent))},${Math.round(lerp(239,157,sent))},${Math.round(lerp(235,253,sent))})`;
+    $('aSend').querySelector('svg').style.stroke=sent>0.5?'#fff':'#000000';
+  }
+  /* B */
+  { const hp=eo(seg(t,3.45,4.2));$('bHead').style.opacity=hp;$('bHead').style.transform=`translate3d(0,${(1-hp)*24 - 60}px,0) scale(${lerp(0.97,1,hp)})`;
+    document.querySelectorAll('#bChips .chip').forEach((c,i)=>{const st=3.7+i*0.2;const p=eo(seg(t,st,st+0.8));
+      const fx=Math.sin(t*0.5+i*1.7)*7, fy=Math.cos(t*0.45+i*2.3)*6;c.style.opacity=p;
+      c.style.transform=`translate3d(calc(-50% + ${fx}px),calc(-50% + ${fy+(1-p)*22}px),0)`;});
+  }
+  /* C */
+  { const zoom=lerp(1.06,1.0,eio(seg(t,6.8,8.6)))*lerp(1,0.965,eio(seg(t,11.2,12.4)));
+    $('cWall').style.transform=`translate3d(0,0,0) scale(${zoom.toFixed(5)})`;
+    const hits=[7.15,8.6,9.6,10.5];const more=11.35;
+    document.querySelectorAll('#cCards .card').forEach((c,i)=>{const st=6.85+((i%4)+Math.floor(i/4))*0.06;const p=eo(seg(t,st,st+0.6));
+      let lit=0;if(i<4){lit=eo(seg(t,hits[i],hits[i]+0.35));}
+      const allP=eo(seg(t,more,more+0.6));
+      const base=i<4?lerp(0.42,1,Math.max(lit,allP)):lerp(0.42,1,eo(seg(t,more+(i-4)*0.05,more+(i-4)*0.05+0.5)));
+      c.style.opacity=(p*base).toFixed(3);c.style.transform=`translate3d(0,${(1-p)*20 - lit*(1-allP)*6}px,0)`;
+      c.querySelector('.hl').style.opacity=(i<4?lit*(1-allP*0.85):0).toFixed(3);});
+  }
+  /* D */
+  { const pp=eo(seg(t,12.1,12.9));$('dPanel').style.transform=`translate3d(0,${(1-pp)*30}px,0) scale(${lerp(0.985,1,pp)})`;
+    [['dm1',12.55],['dm2',13.35],['dm3',14.2]].forEach(([id,st])=>{const p=eo(seg(t,st,st+0.5));$(id).style.opacity=p;$(id).style.transform=`translate3d(0,${(1-p)*14}px,0)`;});
+    document.querySelectorAll('#dCode .ln').forEach((l,i)=>{const p=eo(seg(t,12.7+i*0.12,13.1+i*0.12));l.style.opacity=p;
+      const h=(i===1?eo(seg(t,13.6,13.9))*(1-eo(seg(t,14.6,14.9))):0)+(i===4?eo(seg(t,14.6,14.9)):0);l.querySelector('.bg').style.opacity=h;});
+  }
+  /* E */
+  { const pp=eo(seg(t,15.88,16.5));$('ePanel').style.transform=`translate3d(0,${(1-pp)*30}px,0) scale(${lerp(0.985,1,pp)})`;
+    [['em1',16.0],['em2',16.35],['em3',16.75],['em4',17.0],['em5',17.9]].forEach(([id,st])=>{const p=eo(seg(t,st,st+0.45));$(id).style.opacity=p;$(id).style.transform=`translate3d(0,${(1-p)*14}px,0)`;});
+    const ch=eio(seg(t,17.3,17.9));
+    document.querySelectorAll('#eItems .eit').forEach((e,i)=>{const p=eo(seg(t,16.5+i*0.15,17.0+i*0.15));e.style.opacity=(p*(i===0?lerp(1,0.28,ch):1)).toFixed(3);e.style.transform=`translate3d(${(1-p)*-16}px,0,0)`;});
+    const b=Math.round(lerp(150,120,ch));$('eBudget').textContent='$'+b;$('eBudget').style.color=ch>0?`rgb(${Math.round(lerp(255,160,ch))},${Math.round(lerp(255,250,ch))},${Math.round(lerp(255,255,ch))})`:'#FFFFFF';
+  }
+  /* P pills */
+  { const times=[14.9,16.35,16.95];document.querySelectorAll('#pRow .pill').forEach((p,i)=>{const a=eo(seg(t,times[i]-0.25,times[i]+0.2));const on=eo(seg(t,times[i],times[i]+0.3));
+      p.style.opacity=lerp(0,1,a);p.style.transform=`translate3d(0,${(1-a)*-10}px,0)`;
+      p.style.borderColor=`rgba(160,250,255,${0.1+on*0.45})`;p.style.color=on>0.5?'#EBEBEB':'#B3B3B3';
+      const d=p.querySelector('.d');d.style.background=on>0?`rgba(160,250,255,${on})`:'transparent';d.style.borderColor=on>0.3?'#A0FAFF':'#3D3D3D';});
+  }
+  /* F */
+  { const hp=eo(seg(t,19.2,19.7));$('fHead').style.opacity=hp;$('fHead').style.transform=`translate3d(0,${(1-hp)*18}px,0)`;
+    ['fTerm','fCheck'].forEach((id,i)=>{const p=eo(seg(t,19.3+i*0.15,19.9+i*0.15));$(id).style.opacity=p;$(id).style.transform=`translate3d(0,${(1-p)*24}px,0)`;});
+    const lt=LT;
+    document.querySelectorAll('#fLines .tl').forEach((l,i)=>{const p=seg(t,lt[i][0],lt[i][1]);l.style.opacity=t>=lt[i][0]?1:0;
+      let tx=typeText(LINES[i][1],p);const h=LINES[i][2];
+      if(h>=0)tx=tx.slice(0,h)+(tx.length>h?`<span class="teal">${tx.slice(h)}</span>`:'');
+      if(h===-2)tx=`<span class="muted">${tx.replace('http','<span class="blue">http')}${tx.includes('http')?'</span>':''}</span>`;
+      if(CMDV==='4'&&i===0&&t<23.3&&(p<1||Math.floor(t*2.4)%2===0))tx+='<span style="display:inline-block;width:3px;height:40px;background:#099DFD;vertical-align:-8px;margin-left:4px"></span>';
+      l.querySelector('.tx').innerHTML=tx;l.querySelector('.p').style.opacity=t>=lt[i][0]?1:0;});
+    const ct=[20.4,21.0,21.6,22.2];document.querySelectorAll('#fChecks .check').forEach((c,i)=>{
+      const pin=eo(seg(t,ct[i]-0.18,ct[i]+0.12));const p=eo(seg(t,ct[i],ct[i]+0.25));const fl=seg(t,ct[i],ct[i]+0.08)*(1-seg(t,ct[i]+0.08,ct[i]+0.6));
+      c.style.opacity=pin.toFixed(3);c.style.transform=`translate3d(0,${((1-pin)*14).toFixed(2)}px,0) scale(${lerp(0.94,1,pin).toFixed(4)})`;
+      const bx=c.querySelector('.bx');bx.style.background=p>0?`rgba(160,250,255,${p})`:'transparent';bx.style.borderColor=p>0.3?'#A0FAFF':'#3D3D3D';
+      bx.style.transform=`scale(${(1+0.35*fl).toFixed(3)})`;bx.style.boxShadow=fl>0.01?`0 0 ${(22*fl).toFixed(1)}px ${(6*fl).toFixed(1)}px rgba(160,250,255,${(0.55*fl).toFixed(3)})`:'none';
+      c.style.color=p>0.5?'#EBEBEB':'#9E9E9E';});
+    const rp=eio(seg(t,19.9,22.6));$('fMin').textContent=Math.round(10*rp);
+    $('fRing').setAttribute('stroke-dashoffset',(157.08*(1-rp)).toFixed(2));
+  }
+  /* G */
+  { const p=eo(seg(t,23.55,24.2));$('gHead').style.opacity=p;$('gHead').style.transform=`translate3d(0,${(1-p)*26}px,0) scale(${lerp(0.97,1,p)})`; }
+  /* H */
+  $('logo').style.opacity=(1-W.H).toFixed(4);
+  ((t)=>{ const ctx=$('hDots').getContext('2d');ctx.clearRect(0,0,1920,1080);
+    const BL=$('hBrL'),BR=$('hBrR');
+    $('hBr').style.opacity=0;
+    // particles drift in, assemble into the dot-matrix wordmark (left to right)
+    const solid=eio(seg(t,25.85,26.25));
+    if(t>24.9&&solid<1){const fin=eo(seg(t,24.9,25.3));for(const q of PART){const conv=eio(seg(t,25.1+q.d*0.6,25.65+q.d*0.6));
+        const drift=(1-conv)*12;const x=lerp(q.sx,q.tx,conv)+Math.sin(t*2+q.tx)*drift,y=lerp(q.sy,q.ty,conv)+Math.cos(t*1.7+q.ty)*drift;
+        const m=lerp(0.85,0.15,conv)*(1-q.m*0.3);const a=(0.3+0.7*conv)*fin*(1-solid);
+        ctx.fillStyle=`rgba(${Math.round(lerp(9,160,m))},${Math.round(lerp(157,250,m))},${Math.round(lerp(253,255,m))},${a.toFixed(3)})`;
+        ctx.beginPath();ctx.arc(x,y,lerp(2.0,2.9,conv),0,7);ctx.fill();}}
+    // 4) solid wordmark wipes in left to right, brief RGB split
+    const im=$('hImg');im.style.opacity=solid>0?1:0;im.style.clipPath=`inset(0 ${((1-solid)*100).toFixed(2)}% 0 0)`;
+    const gl=seg(t,26.1,26.18)*(1-seg(t,26.18,26.45));
+    im.style.filter=gl>0.01?`drop-shadow(${(-5*gl).toFixed(2)}px 0 rgba(255,60,110,${(0.7*gl).toFixed(3)})) drop-shadow(${(5*gl).toFixed(2)}px 0 rgba(40,240,255,${(0.7*gl).toFixed(3)}))`:'none';
+    $('hLogo').style.opacity=1;
+    // URL bar + QR
+    const bp=eo(seg(t,24.95,25.35));$('hBar').style.opacity=bp;$('hBar').style.transform=`translate3d(0,${(1-bp)*18}px,0)`;
+    const url='recipes.agora.io';const n=Math.round(8*seg(t,25.25,25.9)+6*seg(t,26.1,26.5)+2*seg(t,26.7,27.0));const up=n/16;const typed=url.slice(0,n);
+    const cur=(Math.floor(t*2.2)%2===0||(up>0&&up<1))?'<span style="display:inline-block;width:2.5px;height:36px;background:#099DFD;vertical-align:-6px;margin-left:3px"></span>':'';
+    $('hUrl').innerHTML=`<span style="color:#727272">https://</span>${typed}${cur}`;
+    const g2=seg(t,27.8,28.0)-seg(t,28.05,28.3);$('hGo').style.transform=`scale(${1-0.08*Math.max(0,g2)})`;
+    const qp=eo(seg(t,26.4,27.0));$('hQr').style.opacity=qp;$('hQr').style.transform=`translate3d(0,${(1-qp)*18}px,0) scale(${lerp(0.96,1,qp).toFixed(4)})`;
+  })(t);
+  /* caption */
+  { let ci=-1;for(let i=0;i<CAPS.length;i++){if(t>=CAPS[i][0]-0.2&&t<CAPS[i][1]+0.2){ci=i;}}
+    const c=$('cap');if(ci!==capIdx){c.textContent=ci>=0?CAPS[ci][2]:'';capIdx=ci;}
+    if(ci>=0){const [a,b]=CAPS[ci];const o=Math.min(seg(t,a-0.2,a+0.08),1-seg(t,b-0.05,b+0.2));c.style.opacity=eio(o).toFixed(3);}else c.style.opacity=0;
+    // hide caption under end card once url finished
+  }
+}
+window.setT=setT;window.T_END=T_END;
+const LOGO_PTS=[[0.0957, 0.0183], [0.1085, 0.0183], [0.1213, 0.0183], [0.1979, 0.0183], [0.3255, 0.0183], [0.3383, 0.0183], [0.3511, 0.0183], [0.3638, 0.0183], [0.3766, 0.0183], [0.3894, 0.0183], [0.4021, 0.0183], [0.4149, 0.0183], [0.4277, 0.0183], [0.5426, 0.0183], [0.5553, 0.0183], [0.5681, 0.0183], [0.7723, 0.0183], [0.8872, 0.0183], [0.9, 0.0183], [0.9128, 0.0183], [0.9894, 0.0183], [0.0574, 0.0549], [0.0702, 0.0549], [0.083, 0.0549], [0.0957, 0.0549], [0.1085, 0.0549], [0.1213, 0.0549], [0.134, 0.0549], [0.1468, 0.0549], [0.1851, 0.0549], [0.1979, 0.0549], [0.2872, 0.0549], [0.3, 0.0549], [0.3128, 0.0549], [0.3255, 0.0549], [0.3383, 0.0549], [0.3511, 0.0549], [0.3638, 0.0549], [0.3766, 0.0549], [0.3894, 0.0549], [0.4021, 0.0549], [0.4149, 0.0549], [0.4277, 0.0549], [0.517, 0.0549], [0.5298, 0.0549], [0.5426, 0.0549], [0.5553, 0.0549], [0.5681, 0.0549], [0.5809, 0.0549], [0.5936, 0.0549], [0.6064, 0.0549], [0.6957, 0.0549], [0.7085, 0.0549], [0.7468, 0.0549], [0.7596, 0.0549], [0.7723, 0.0549], [0.8489, 0.0549], [0.8617, 0.0549], [0.8745, 0.0549], [0.8872, 0.0549], [0.9, 0.0549], [0.9128, 0.0549], [0.9255, 0.0549], [0.9383, 0.0549], [0.9766, 0.0549], [0.9894, 0.0549], [0.0447, 0.0915], [0.0574, 0.0915], [0.0702, 0.0915], [0.083, 0.0915], [0.0957, 0.0915], [0.1085, 0.0915], [0.1213, 0.0915], [0.134, 0.0915], [0.1468, 0.0915], [0.1596, 0.0915], [0.1723, 0.0915], [0.1851, 0.0915], [0.1979, 0.0915], [0.2745, 0.0915], [0.2872, 0.0915], [0.3, 0.0915], [0.3128, 0.0915], [0.3255, 0.0915], [0.3383, 0.0915], [0.3511, 0.0915], [0.3638, 0.0915], [0.3766, 0.0915], [0.3894, 0.0915], [0.4021, 0.0915], [0.4149, 0.0915], [0.4915, 0.0915], [0.5043, 0.0915], [0.517, 0.0915], [0.5298, 0.0915], [0.5426, 0.0915], [0.5553, 0.0915], [0.5681, 0.0915], [0.5809, 0.0915], [0.5936, 0.0915], [0.6064, 0.0915], [0.6191, 0.0915], [0.6957, 0.0915], [0.7085, 0.0915], [0.7213, 0.0915], [0.734, 0.0915], [0.7468, 0.0915], [0.7596, 0.0915], [0.7723, 0.0915], [0.8362, 0.0915], [0.8489, 0.0915], [0.8617, 0.0915], [0.8745, 0.0915], [0.8872, 0.0915], [0.9, 0.0915], [0.9128, 0.0915], [0.9255, 0.0915], [0.9383, 0.0915], [0.9511, 0.0915], [0.9638, 0.0915], [0.9766, 0.0915], [0.9894, 0.0915], [0.0319, 0.128], [0.0447, 0.128], [0.0574, 0.128], [0.0702, 0.128], [0.083, 0.128], [0.0957, 0.128], [0.1085, 0.128], [0.1213, 0.128], [0.134, 0.128], [0.1468, 0.128], [0.1596, 0.128], [0.1723, 0.128], [0.1851, 0.128], [0.1979, 0.128], [0.2617, 0.128], [0.2745, 0.128], [0.2872, 0.128], [0.3, 0.128], [0.3128, 0.128], [0.3255, 0.128], [0.3383, 0.128], [0.3511, 0.128], [0.3638, 0.128], [0.3766, 0.128], [0.3894, 0.128], [0.4021, 0.128], [0.4787, 0.128], [0.4915, 0.128], [0.5043, 0.128], [0.517, 0.128], [0.5298, 0.128], [0.5426, 0.128], [0.5553, 0.128], [0.5681, 0.128], [0.5809, 0.128], [0.5936, 0.128], [0.6064, 0.128], [0.6191, 0.128], [0.6319, 0.128], [0.6957, 0.128], [0.7085, 0.128], [0.7213, 0.128], [0.734, 0.128], [0.7468, 0.128], [0.7596, 0.128], [0.7723, 0.128], [0.8234, 0.128], [0.8362, 0.128], [0.8489, 0.128], [0.8617, 0.128], [0.8745, 0.128], [0.8872, 0.128], [0.9, 0.128], [0.9128, 0.128], [0.9255, 0.128], [0.9383, 0.128], [0.9511, 0.128], [0.9638, 0.128], [0.9766, 0.128], [0.9894, 0.128], [0.0191, 0.1646], [0.0319, 0.1646], [0.0447, 0.1646], [0.0574, 0.1646], [0.0702, 0.1646], [0.134, 0.1646], [0.1468, 0.1646], [0.1596, 0.1646], [0.1723, 0.1646], [0.1851, 0.1646], [0.1979, 0.1646], [0.2489, 0.1646], [0.2617, 0.1646], [0.2745, 0.1646], [0.2872, 0.1646], [0.3, 0.1646], [0.3638, 0.1646], [0.3766, 0.1646], [0.3894, 0.1646], [0.4021, 0.1646], [0.4149, 0.1646], [0.4787, 0.1646], [0.4915, 0.1646], [0.5043, 0.1646], [0.517, 0.1646], [0.5936, 0.1646], [0.6064, 0.1646], [0.6191, 0.1646], [0.6319, 0.1646], [0.6447, 0.1646], [0.6957, 0.1646], [0.7085, 0.1646], [0.7213, 0.1646], [0.734, 0.1646], [0.7468, 0.1646], [0.8106, 0.1646], [0.8234, 0.1646], [0.8362, 0.1646], [0.8489, 0.1646], [0.8617, 0.1646], [0.9255, 0.1646], [0.9383, 0.1646], [0.9511, 0.1646], [0.9638, 0.1646], [0.9766, 0.1646], [0.9894, 0.1646], [0.0191, 0.2012], [0.0319, 0.2012], [0.0447, 0.2012], [0.0574, 0.2012], [0.1596, 0.2012], [0.1723, 0.2012], [0.1851, 0.2012], [0.1979, 0.2012], [0.2489, 0.2012], [0.2617, 0.2012], [0.2745, 0.2012], [0.2872, 0.2012], [0.3894, 0.2012], [0.4021, 0.2012], [0.4149, 0.2012], [0.4277, 0.2012], [0.466, 0.2012], [0.4787, 0.2012], [0.4915, 0.2012], [0.5043, 0.2012], [0.6064, 0.2012], [0.6191, 0.2012], [0.6319, 0.2012], [0.6447, 0.2012], [0.6957, 0.2012], [0.7085, 0.2012], [0.7213, 0.2012], [0.734, 0.2012], [0.8106, 0.2012], [0.8234, 0.2012], [0.8362, 0.2012], [0.8489, 0.2012], [0.9383, 0.2012], [0.9511, 0.2012], [0.9638, 0.2012], [0.9766, 0.2012], [0.9894, 0.2012], [0.0064, 0.2378], [0.0191, 0.2378], [0.0319, 0.2378], [0.0447, 0.2378], [0.1596, 0.2378], [0.1723, 0.2378], [0.1851, 0.2378], [0.1979, 0.2378], [0.2362, 0.2378], [0.2489, 0.2378], [0.2617, 0.2378], [0.2745, 0.2378], [0.3894, 0.2378], [0.4021, 0.2378], [0.4149, 0.2378], [0.4277, 0.2378], [0.466, 0.2378], [0.4787, 0.2378], [0.4915, 0.2378], [0.5043, 0.2378], [0.6191, 0.2378], [0.6319, 0.2378], [0.6447, 0.2378], [0.6574, 0.2378], [0.6957, 0.2378], [0.7085, 0.2378], [0.7213, 0.2378], [0.7979, 0.2378], [0.8106, 0.2378], [0.8234, 0.2378], [0.8362, 0.2378], [0.9511, 0.2378], [0.9638, 0.2378], [0.9766, 0.2378], [0.9894, 0.2378], [0.0064, 0.2744], [0.0191, 0.2744], [0.0319, 0.2744], [0.0447, 0.2744], [0.1723, 0.2744], [0.1851, 0.2744], [0.1979, 0.2744], [0.2362, 0.2744], [0.2489, 0.2744], [0.2617, 0.2744], [0.2745, 0.2744], [0.3894, 0.2744], [0.4021, 0.2744], [0.4149, 0.2744], [0.4277, 0.2744], [0.466, 0.2744], [0.4787, 0.2744], [0.4915, 0.2744], [0.6191, 0.2744], [0.6319, 0.2744], [0.6447, 0.2744], [0.6574, 0.2744], [0.6957, 0.2744], [0.7085, 0.2744], [0.7213, 0.2744], [0.7979, 0.2744], [0.8106, 0.2744], [0.8234, 0.2744], [0.8362, 0.2744], [0.9511, 0.2744], [0.9638, 0.2744], [0.9766, 0.2744], [0.9894, 0.2744], [0.0064, 0.311], [0.0191, 0.311], [0.0319, 0.311], [0.0447, 0.311], [0.1723, 0.311], [0.1851, 0.311], [0.1979, 0.311], [0.2362, 0.311], [0.2489, 0.311], [0.2617, 0.311], [0.2745, 0.311], [0.4021, 0.311], [0.4149, 0.311], [0.4277, 0.311], [0.466, 0.311], [0.4787, 0.311], [0.4915, 0.311], [0.6191, 0.311], [0.6319, 0.311], [0.6447, 0.311], [0.6574, 0.311], [0.6957, 0.311], [0.7085, 0.311], [0.7213, 0.311], [0.7979, 0.311], [0.8106, 0.311], [0.8234, 0.311], [0.8362, 0.311], [0.9511, 0.311], [0.9638, 0.311], [0.9766, 0.311], [0.9894, 0.311], [0.0064, 0.3476], [0.0191, 0.3476], [0.0319, 0.3476], [0.0447, 0.3476], [0.1596, 0.3476], [0.1723, 0.3476], [0.1851, 0.3476], [0.1979, 0.3476], [0.2362, 0.3476], [0.2489, 0.3476], [0.2617, 0.3476], [0.2745, 0.3476], [0.3894, 0.3476], [0.4021, 0.3476], [0.4149, 0.3476], [0.4277, 0.3476], [0.466, 0.3476], [0.4787, 0.3476], [0.4915, 0.3476], [0.5043, 0.3476], [0.6191, 0.3476], [0.6319, 0.3476], [0.6447, 0.3476], [0.6574, 0.3476], [0.6957, 0.3476], [0.7085, 0.3476], [0.7213, 0.3476], [0.7979, 0.3476], [0.8106, 0.3476], [0.8234, 0.3476], [0.8362, 0.3476], [0.9511, 0.3476], [0.9638, 0.3476], [0.9766, 0.3476], [0.9894, 0.3476], [0.0191, 0.3841], [0.0319, 0.3841], [0.0447, 0.3841], [0.1596, 0.3841], [0.1723, 0.3841], [0.1851, 0.3841], [0.1979, 0.3841], [0.2489, 0.3841], [0.2617, 0.3841], [0.2745, 0.3841], [0.3894, 0.3841], [0.4021, 0.3841], [0.4149, 0.3841], [0.4277, 0.3841], [0.466, 0.3841], [0.4787, 0.3841], [0.4915, 0.3841], [0.5043, 0.3841], [0.6191, 0.3841], [0.6319, 0.3841], [0.6447, 0.3841], [0.6957, 0.3841], [0.7085, 0.3841], [0.7213, 0.3841], [0.7979, 0.3841], [0.8106, 0.3841], [0.8234, 0.3841], [0.8362, 0.3841], [0.9511, 0.3841], [0.9638, 0.3841], [0.9766, 0.3841], [0.9894, 0.3841], [0.0191, 0.4207], [0.0319, 0.4207], [0.0447, 0.4207], [0.0574, 0.4207], [0.1468, 0.4207], [0.1596, 0.4207], [0.1723, 0.4207], [0.1851, 0.4207], [0.1979, 0.4207], [0.2489, 0.4207], [0.2617, 0.4207], [0.2745, 0.4207], [0.2872, 0.4207], [0.3766, 0.4207], [0.3894, 0.4207], [0.4021, 0.4207], [0.4149, 0.4207], [0.4787, 0.4207], [0.4915, 0.4207], [0.5043, 0.4207], [0.517, 0.4207], [0.6064, 0.4207], [0.6191, 0.4207], [0.6319, 0.4207], [0.6447, 0.4207], [0.6957, 0.4207], [0.7085, 0.4207], [0.7213, 0.4207], [0.8106, 0.4207], [0.8234, 0.4207], [0.8362, 0.4207], [0.8489, 0.4207], [0.9383, 0.4207], [0.9511, 0.4207], [0.9638, 0.4207], [0.9766, 0.4207], [0.9894, 0.4207], [0.0319, 0.4573], [0.0447, 0.4573], [0.0574, 0.4573], [0.0702, 0.4573], [0.083, 0.4573], [0.1213, 0.4573], [0.134, 0.4573], [0.1468, 0.4573], [0.1596, 0.4573], [0.1723, 0.4573], [0.1851, 0.4573], [0.1979, 0.4573], [0.2489, 0.4573], [0.2617, 0.4573], [0.2745, 0.4573], [0.2872, 0.4573], [0.3, 0.4573], [0.3128, 0.4573], [0.3511, 0.4573], [0.3638, 0.4573], [0.3766, 0.4573], [0.3894, 0.4573], [0.4021, 0.4573], [0.4149, 0.4573], [0.4787, 0.4573], [0.4915, 0.4573], [0.5043, 0.4573], [0.517, 0.4573], [0.5298, 0.4573], [0.5426, 0.4573], [0.5809, 0.4573], [0.5936, 0.4573], [0.6064, 0.4573], [0.6191, 0.4573], [0.6319, 0.4573], [0.6957, 0.4573], [0.7085, 0.4573], [0.7213, 0.4573], [0.8106, 0.4573], [0.8234, 0.4573], [0.8362, 0.4573], [0.8489, 0.4573], [0.8617, 0.4573], [0.8745, 0.4573], [0.9128, 0.4573], [0.9255, 0.4573], [0.9383, 0.4573], [0.9511, 0.4573], [0.9638, 0.4573], [0.9766, 0.4573], [0.9894, 0.4573], [0.0319, 0.4939], [0.0447, 0.4939], [0.0574, 0.4939], [0.0702, 0.4939], [0.083, 0.4939], [0.0957, 0.4939], [0.1085, 0.4939], [0.1213, 0.4939], [0.134, 0.4939], [0.1468, 0.4939], [0.1596, 0.4939], [0.1723, 0.4939], [0.1851, 0.4939], [0.1979, 0.4939], [0.2617, 0.4939], [0.2745, 0.4939], [0.2872, 0.4939], [0.3, 0.4939], [0.3128, 0.4939], [0.3255, 0.4939], [0.3383, 0.4939], [0.3511, 0.4939], [0.3638, 0.4939], [0.3766, 0.4939], [0.3894, 0.4939], [0.4021, 0.4939], [0.4915, 0.4939], [0.5043, 0.4939], [0.517, 0.4939], [0.5298, 0.4939], [0.5426, 0.4939], [0.5553, 0.4939], [0.5681, 0.4939], [0.5809, 0.4939], [0.5936, 0.4939], [0.6064, 0.4939], [0.6191, 0.4939], [0.6319, 0.4939], [0.6957, 0.4939], [0.7085, 0.4939], [0.7213, 0.4939], [0.8234, 0.4939], [0.8362, 0.4939], [0.8489, 0.4939], [0.8617, 0.4939], [0.8745, 0.4939], [0.8872, 0.4939], [0.9, 0.4939], [0.9128, 0.4939], [0.9255, 0.4939], [0.9383, 0.4939], [0.9511, 0.4939], [0.9638, 0.4939], [0.9766, 0.4939], [0.9894, 0.4939], [0.0447, 0.5305], [0.0574, 0.5305], [0.0702, 0.5305], [0.083, 0.5305], [0.0957, 0.5305], [0.1085, 0.5305], [0.1213, 0.5305], [0.134, 0.5305], [0.1468, 0.5305], [0.1596, 0.5305], [0.1723, 0.5305], [0.1851, 0.5305], [0.1979, 0.5305], [0.2745, 0.5305], [0.2872, 0.5305], [0.3, 0.5305], [0.3128, 0.5305], [0.3255, 0.5305], [0.3383, 0.5305], [0.3511, 0.5305], [0.3638, 0.5305], [0.3766, 0.5305], [0.3894, 0.5305], [0.5043, 0.5305], [0.517, 0.5305], [0.5298, 0.5305], [0.5426, 0.5305], [0.5553, 0.5305], [0.5681, 0.5305], [0.5809, 0.5305], [0.5936, 0.5305], [0.6064, 0.5305], [0.6191, 0.5305], [0.6957, 0.5305], [0.7085, 0.5305], [0.8362, 0.5305], [0.8489, 0.5305], [0.8617, 0.5305], [0.8745, 0.5305], [0.8872, 0.5305], [0.9, 0.5305], [0.9128, 0.5305], [0.9255, 0.5305], [0.9383, 0.5305], [0.9511, 0.5305], [0.9638, 0.5305], [0.9766, 0.5305], [0.9894, 0.5305], [0.0702, 0.5671], [0.083, 0.5671], [0.0957, 0.5671], [0.1085, 0.5671], [0.1213, 0.5671], [0.134, 0.5671], [0.1851, 0.5671], [0.1979, 0.5671], [0.2617, 0.5671], [0.2745, 0.5671], [0.2872, 0.5671], [0.3, 0.5671], [0.3128, 0.5671], [0.3255, 0.5671], [0.3383, 0.5671], [0.3511, 0.5671], [0.3638, 0.5671], [0.3766, 0.5671], [0.3894, 0.5671], [0.4021, 0.5671], [0.5298, 0.5671], [0.5426, 0.5671], [0.5553, 0.5671], [0.5681, 0.5671], [0.5809, 0.5671], [0.5936, 0.5671], [0.6957, 0.5671], [0.8617, 0.5671], [0.8745, 0.5671], [0.8872, 0.5671], [0.9, 0.5671], [0.9128, 0.5671], [0.9255, 0.5671], [0.9766, 0.5671], [0.9894, 0.5671], [0.2745, 0.6037], [0.2872, 0.6037], [0.3, 0.6037], [0.3128, 0.6037], [0.3638, 0.6037], [0.3766, 0.6037], [0.3894, 0.6037], [0.4021, 0.6037], [0.4149, 0.6037], [0.2872, 0.6402], [0.3766, 0.6402], [0.3894, 0.6402], [0.4021, 0.6402], [0.4149, 0.6402], [0.3894, 0.6768], [0.4021, 0.6768], [0.4149, 0.6768], [0.4277, 0.6768], [0.3894, 0.7134], [0.4021, 0.7134], [0.4149, 0.7134], [0.4277, 0.7134], [0.4021, 0.75], [0.4149, 0.75], [0.4277, 0.75], [0.3894, 0.7866], [0.4021, 0.7866], [0.4149, 0.7866], [0.4277, 0.7866], [0.3894, 0.8232], [0.4021, 0.8232], [0.4149, 0.8232], [0.4277, 0.8232], [0.3766, 0.8598], [0.3894, 0.8598], [0.4021, 0.8598], [0.4149, 0.8598], [0.4277, 0.8598], [0.3766, 0.8963], [0.3894, 0.8963], [0.4021, 0.8963], [0.4149, 0.8963], [0.3766, 0.9329], [0.3894, 0.9329], [0.4021, 0.9329], [0.3894, 0.9695]];
+const LW=380,LH=LW*309/900,LX=960-LW/2,LY=328,LCY=LY+LH*0.32; // body centre ~ upper part of wordmark
+let PART=[];
+function layoutLockup(){
+  const im=$('hImg');im.style.left=LX+'px';im.style.top=LY+'px';
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  PART=LOGO_PTS.map(([u,v])=>{const a=rnd()*6.283,r=120+rnd()*360;return {tx:LX+u*LW,ty:LY+v*LH,sx:960+Math.cos(a)*r*1.6,sy:LCY+Math.sin(a)*r*0.55,d:u*0.28+rnd()*0.08,m:u};});
+}
+if(CMDV==='4'){$('fHead').style.display='none';const T=$('fTerm');T.style.width='1568px';T.style.height='320px';T.style.top='232px';T.style.padding='0 56px';
+  const Ls=$('fLines');Ls.style.fontSize='36px';Ls.style.lineHeight='320px';Ls.style.letterSpacing='-.2px';Ls.querySelector('.tl').style.height='320px';
+  T.firstElementChild.style.top='22px';
+  const C=$('fCheck');C.style.left='176px';C.style.top='584px';C.style.width='1568px';C.style.height='150px';C.style.padding='26px 40px';
+  C.firstElementChild.style.display='none';const L=$('fChecks');L.style.display='flex';L.style.gap='54px';L.style.marginTop='18px';
+  L.querySelectorAll('.check').forEach(c=>{c.style.borderBottom='none';c.style.height='auto';});
+  L.querySelectorAll('.check small')[1].textContent='from the recipe';L.querySelectorAll('.check small')[0].textContent='my-demo';
+  const R=C.lastElementChild;R.style.left='auto';R.style.right='40px';R.style.bottom='44px';R.style.left='1246px';R.style.right='auto';}
+document.fonts.ready.then(()=>{layoutLockup();setT(0);window.__ready=true;});
+</script>
+</body></html>

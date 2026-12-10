@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>pill-zoom-through</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* pill-zoom-through: a status pill ticks to done, then grows to fill the frame and carries the cut into the next scene (v6 #1) */
+FX2['pill-zoom-through']={period:3.17,build(s){const P=phone(s,640,1200);const pill=abs(s,`left:0;top:0;width:360px;height:96px;border-radius:48px;background:#000;border:1.5px solid ${C.line2};box-sizing:border-box;transform-origin:50% 50%;z-index:5`);
+  const ic=abs(pill,`left:14px;top:14px;width:66px;height:66px;border-radius:33px;background:${C.blue}`);const ck=abs(ic,'left:9px;top:9px',glyph('check',48,'#000',3.5));const lb=label(pill,96,16,'Joining call',26,700);const sub=label(pill,96,52,'Support · line 4',22,520,C.g2);
+  label(P.sc,48,240,'Live calls',44,700);const cnt=label(P.sc,420,240,'',44,700,C.cyan);for(let i=0;i<4;i++)bar(P.sc,48,340+i*70,400-i*40,16,'#333');return {P,pill,ic,ck,lb,cnt};},
+  set(S,t){const p=mod(t-1.0,3.17);// p 0: grow; 0.33-0.83 black; 1.0 new scene
+    const grow=ei(seg(p,0,0.33));const inn=eo(seg(p,1.0,1.6));const pc=eo(seg(p,1.33,1.7));const done=p>2.67||p<0.0;
+    tr(S.P.f,lerp(1240,640,inn),lerp(500,0,inn)+(p<0.9?-1000:0)+(p>2.0?0:0));if(p<1.0)tr(S.P.f,640,0);
+    const pw=lerp(96,360,p<1?1:pc);S.pill.style.width=pw+'px';const bx=960-pw/2,by=lerp(500,120,p<1?1:inn);S.pill.style.transform=`translate3d(${bx}px,${p<1?120:by}px,0) scale(${p<1?lerp(1,26,grow):1})`;
+    S.lb.textContent=(p>2.4||p<1)?'In call':'Joining call';S.ck.style.opacity=(p>2.4||p<1)?1:0;S.cnt.textContent=String(1280+Math.floor((p<1?p+3.17:p)*9));show(S.lb,p<0.1||p>1.6?1:0);}};
+</script>
+<script>
+// pill-zoom-through: loop 3.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['pill-zoom-through'].build(s);
+  window.setT=t=>FX['pill-zoom-through'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

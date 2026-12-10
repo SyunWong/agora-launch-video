@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>color-flip-phrase</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 10 ---------- color-flip-phrase: each phrase flips the ground and text colour; words drop in (ref v2 #5) */
+FX['color-flip-phrase']={period:3.33,build(s){const bg=abs(s,`inset:0;background:${C.panel}`);const A=x=>({t:x,c:C.cyan});
+  const P1=wordLine(s,['ask','your',A('agent')],84,700,540),P2=wordLine(s,[{t:'Need',c:C.blue},{t:'a',c:C.blue},{t:'quick',c:C.blue},{t:'answer?',c:C.blue}],84,700,540);return {bg,P:[P1,P2]};},
+  set(S,t){const p=mod(t+0.33,3.33);const light=p>=1.67;show(S.bg,light?1:0);
+    const [P1,P2]=S.P;const q1=p,q2=p-1.67;
+    P1.place(0);P1.items.forEach((it,i)=>{const a=eo(seg(q1,0.33+i*0.17,0.33+i*0.17+0.25));show(it.e,!light?a:0);tr(it.e,it.x,P1.cy-46+(1-a)*18+(i===2?(1-eo(seg(q1,0.6,1.0)))*12:0));});
+    gatherPhrase(P2,q2-0.12,1.55,{step:0.17});}};
+</script>
+<script>
+// color-flip-phrase: loop 3.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['color-flip-phrase'].build(s);
+  window.setT=t=>FX['color-flip-phrase'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

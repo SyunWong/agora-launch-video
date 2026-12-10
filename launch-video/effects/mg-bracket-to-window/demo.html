@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>mg-bracket-to-window</title></head><body>
+<script src="../_mg.js"></script>
+<script>
+/* mg-bracket-to-window: the waveform slides out of its brackets, its dots stream off and settle into a dotted window outline, which becomes a terminal window stack; a code-style line types "Human -- <TO> -- [Agent]" */
+(function(){
+const CX=960,CY=470,N=170,R=rng(19);const WX=1010,WY=400,WW=300,WH=170;
+const per=2*(WW+WH);const P=[];
+for(let i=0;i<N;i++){let s=(i/N)*per,tx,ty;if(s<WW){tx=WX+s;ty=WY;}else if(s<WW+WH){tx=WX+WW;ty=WY+s-WW;}else if(s<2*WW+WH){tx=WX+WW-(s-WW-WH);ty=WY+WH;}else{tx=WX;ty=WY+WH-(s-2*WW-WH);}
+  const col=Math.floor(R()*34),sx=CX-240+col*14,sy=CY+(R()-0.5)*150;P.push({sx,sy,tx,ty,mx:CX-320-R()*200,my:CY-60+R()*120,d:R()*0.15,b:R()<0.7});}
+const RUNS=[{t:'Human -- ',c:M.ink},{t:'<TO>',hl:M.blue},{t:' -- ',c:M.ink},{t:'[Agent]',c:M.green,italic:true}];
+FX['mg-bracket-to-window']={period:3.8,draw(ctx,t){
+  const fa=1-seg(t,3.45,3.8);
+  // 1. waveform in brackets, then it slides right and the brackets close (0.35–0.8)
+  const sl=eio(seg(t,0.35,0.8));
+  if(t<0.85){const bw=lerp(660,180,sl);brackets(ctx,CX+lerp(0,360,sl),CY,bw,lerp(250,150,sl),M.ink,5,24,1-seg(t,0.7,0.85));
+    ctx.save();ctx.beginPath();ctx.rect(CX+lerp(0,360,sl)-bw/2,0,bw,1080);ctx.clip();waveDots(ctx,CX+sl*620,CY,580,220,t,1-sl*0.4);ctx.restore();
+    if(t<0.3)mono(ctx,'Hello, mind if I jump in?',CX,CY+190,34,M.ink,{align:'center',alpha:0.6*(1-seg(t,0.1,0.3))});}
+  // 2. dots stream left, curl back and settle on the window outline (0.45–1.25)
+  if(t>0.45&&t<1.45){P.forEach(p=>{const a=seg(t,0.42+p.d,0.72+p.d),b=eio(seg(t,0.68+p.d,1.08+p.d));
+      const x1=lerp(p.sx+sl*620,p.mx,eo(a)),y1=lerp(p.sy,p.my,eo(a));const x=lerp(x1,p.tx,b),y=lerp(y1,p.ty,b);
+      ctx.globalAlpha=(a>0?1:0)*(1-seg(t,1.2,1.45));ctx.fillStyle=p.b?M.blue:M.ink;ctx.fillRect(x-1.5,y-1.5,3,3);});ctx.globalAlpha=1;}
+  // 3. solid outline draws over the dots; ghost copies stack behind it; the stack shrinks right (1.1–1.7)
+  if(t>1.1){const g=eo(seg(t,1.1,1.35)),m=eio(seg(t,1.35,1.75));const s=lerp(1,0.42,m),x=lerp(WX,1440,m),y=lerp(WY,CY-WH*0.42/2,m);
+    for(let k=3;k>=1;k--)dottedRect(ctx,x+k*14*s*2.2,y-k*12*s*2.2,WW*s,WH*s,8,M.grey,g*fa*(0.75-k*0.15));
+    ctx.save();ctx.fillStyle='#000';ctx.globalAlpha=g;ctx.fillRect(x,y,WW*s,WH*s);ctx.restore();
+    termWindow(ctx,x,y,WW*s,WH*s,g*fa,m>0.6,lerp(3,2.5,m));}
+  // 4. the line types (1.6–2.5), green caret
+  if(t>1.6){ctx.globalAlpha=fa;const n=typed(t,1.6,16);const r=monoRuns(ctx,RUNS,430,CY-22,46,n);caret(ctx,r.caretX+6,CY-26,4,54,M.green,t,!r.done);ctx.globalAlpha=1;}
+}};
+})();
+mgDemo('mg-bracket-to-window');
+</script></body></html>

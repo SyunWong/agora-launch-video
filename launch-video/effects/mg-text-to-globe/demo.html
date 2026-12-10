@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>mg-text-to-globe</title></head><body>
+<script src="../_mg.js"></script>
+<script>
+/* mg-text-to-globe: the selected word pushes in and breaks into pixel blocks, the blocks fly onto a turning dotted globe that lights green nodes and grows orbit arcs, then the globe shrinks into a hatched block that becomes the next highlighted word */
+(function(){
+const WORD='Mars(Beta)',CX=960,CY=540,RAD=250;
+const SP=spherePoints(900);const R=rng(3);const NODES=[...Array(9)].map(()=>Math.floor(R()*SP.length));
+let TP=null;
+FX['mg-text-to-globe']={period:4.2,draw(ctx,t){
+  if(!TP)TP=textPoints(WORD,`700 156px ${MONO_F}`,7);
+  const fa=1-seg(t,3.95,4.2);
+  // 1. word in its frame, pushes in (0–0.75)
+  const z=eio(seg(t,0.3,0.75));
+  if(t<0.8){const s=lerp(1,2.2,z);ctx.save();ctx.translate(CX,CY);ctx.scale(s,s);
+    selFrame(ctx,0,0,monoW(WORD,72,700)+56,98,1-z);
+    ['Bangalore','Singapore'].forEach((c,i)=>mono(ctx,c,0,(i?100:-100)-36,72,M.grey,{weight:700,align:'center',alpha:0.5*(1-z)}));
+    mono(ctx,WORD,0,-36,72,M.blue,{weight:700,align:'center'});ctx.restore();}
+  // 2. the word's pixels scatter onto the sphere (0.75–1.4)
+  const rot=t*0.55;const sh=eio(seg(t,2.75,3.15));const rad=lerp(RAD,46,sh);
+  const proj=(p)=>{const c=Math.cos(rot),s=Math.sin(rot);const x=p[0]*c+p[2]*s,z2=-p[0]*s+p[2]*c;const tl=0.32;const y=p[1]*Math.cos(tl)-z2*Math.sin(tl),zz=p[1]*Math.sin(tl)+z2*Math.cos(tl);return [CX+x*rad,CY+y*rad,zz];};
+  if(t>=0.75&&t<3.25){
+    const m=seg(t,0.75,1.45);
+    SP.forEach((p,i)=>{const q=proj(p);const src=TP[i%TP.length];const jit=Math.sin(i*12.9+t*40)*6*(1-seg(t,0.75,0.95));
+      const k=eio(clamp((m-((i%97)/97)*0.35)/0.65));const x=lerp(CX+src[0]+jit,q[0],k),y=lerp(CY+src[1],q[1],k);
+      const front=(q[2]+1)/2;const blk=lerp(6,2.4,k);ctx.globalAlpha=lerp(1,0.25+0.75*front,k)*(1-seg(t,3.05,3.25));ctx.fillStyle=k<0.5?M.blue:'#B9C3CC';ctx.fillRect(x-blk/2,y-blk/2,blk,blk);});
+    // green nodes and orbit arcs (1.6+)
+    const na=seg(t,1.6,1.9)*(1-seg(t,2.9,3.1));NODES.forEach((n,j)=>{const q=proj(SP[n]);if(q[2]<-0.1)return;const a=na*seg(t,1.6+j*0.07,1.8+j*0.07);ctx.globalAlpha=a;ctx.fillStyle=M.green;ctx.fillRect(q[0]-4,q[1]-4,8,8);});
+    const oa=seg(t,1.9,2.3)*(1-seg(t,2.75,2.95));ctx.globalAlpha=oa;ctx.strokeStyle='rgba(138,141,147,0.7)';ctx.lineWidth=1.6;
+    [[1.35,0.32,0.5],[1.25,0.22,-0.7]].forEach(([sc,sq,tilt],j)=>{ctx.save();ctx.translate(CX,CY);ctx.rotate(tilt);ctx.beginPath();const a0=t*0.8+j*2;ctx.ellipse(0,0,rad*sc,rad*sc*sq,0,a0,a0+Math.PI*1.1);ctx.stroke();
+      const e=a0+Math.PI*1.1;ctx.fillStyle=M.green;ctx.fillRect(Math.cos(e)*rad*sc-3,Math.sin(e)*rad*sc*sq-3,6,6);ctx.restore();});
+    ctx.globalAlpha=1;}
+  // 3. hatched block, then solid with the next word typing (3.15–3.95)
+  if(t>3.15){const w=210,h=66,x=CX-w/2,y=CY-h/2;
+    if(t<3.45)hatch(ctx,x,y,w,h,M.blue,t*90,fa);
+    else{ctx.globalAlpha=fa;ctx.fillStyle=M.blue;ctx.fillRect(x,y,w,h);const n=typed(t,3.45,20);mono(ctx,'WORLD.'.slice(0,n),x+22,y+9,48,'#000',{weight:700,italic:true});ctx.globalAlpha=1;}}
+}};
+})();
+mgDemo('mg-text-to-globe');
+</script></body></html>

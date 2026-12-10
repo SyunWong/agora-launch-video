@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>stage-panel</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['stage-panel']={period:2.57,build(s){walls(s);const P=card(s,460,360,1000,330,26);label(P,30,26,'Library',26,700,C.g2);
+  libRow(P,24,80,952,'Paper studies','studio · notes','24 pages');libRow(P,24,205,952,'Quiet geometry','studio · notes','18 pages');return {P};},
+  set(S,t){const p=mod(t,2.57);const a=eo(seg(p,0,0.5)),o=ei(seg(p,2.05,2.5));show(S.P,a*(1-o));S.P.style.transform=`translateY(${(1-a)*140+o*60-p*16}px) perspective(1400px) rotateX(${(1-a)*18}deg)`;}};
+</script>
+<script>
+// stage-panel: loop 2.57 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['stage-panel'].build(s);
+  window.setT=t=>FX4['stage-panel'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

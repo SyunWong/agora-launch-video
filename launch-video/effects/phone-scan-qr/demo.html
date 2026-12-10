@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>phone-scan-qr</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['phone-scan-qr']={period:4.67,build(s){const R=rnd(5);sq(s,0,760,1920,320,'#141414');const st=card(s,820,330,280,400,22);label(st,0,330,'Scan to order',24,520,C.g2,SANS,'width:280px;text-align:center');
+  const q=abs(st,'left:40px;top:40px;width:200px;height:200px');for(let j=0;j<10;j++)for(let i=0;i<10;i++)if(R()>0.5||((i<3||i>6)&&(j<3)))sq(q,i*20,j*20,18,18,'#B3B3B3',2);
+  const ph=phone(s,440,900);ph.f.style.left='740px';ph.f.style.top='90px';const vf=abs(ph.sc,'left:90px;top:260px;width:240px;height:240px');[[0,0],[1,0],[0,1],[1,1]].forEach(([a,b])=>sq(vf,a*196,b*196,44,44,'transparent',0,`border:${C.blue} solid;border-width:${b?0:6}px ${a?6:0}px ${b?6:0}px ${a?0:6}px`));
+  const qq=q.cloneNode(true);qq.style.left='110px';qq.style.top='280px';ph.sc.appendChild(qq);const ok=label(ph.sc,0,560,'Order ready',30,700,C.cyan,SANS,'width:420px;text-align:center');return {ph,ok};},
+  set(S,t){const p=mod(t,4.67);const u=eo(seg(p,1.2,1.8)),d=ei(seg(p,3.4,3.9));tr(S.ph.f,0,(1-u)*1100+d*1100);show(S.ok,seg(p,2.4,2.6));}};
+</script>
+<script>
+// phone-scan-qr: loop 4.67 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['phone-scan-qr'].build(s);
+  window.setT=t=>FX4['phone-scan-qr'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>blob-note</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['blob-note']={period:4.43,build(s){const g=svgBox(s,'left:0;top:0',1920,1080,'<path fill="#fff"/>');const sat=sq(s,0,0,28,28,C.w,14);
+  const note=card(s,1240,150,560,190,18);const nt=label(note,28,28,'',24,400,C.g1,MONO,'white-space:pre-wrap;width:500px;line-height:1.5');
+  const cap=label(s,0,960,'',26,400,C.g2,MONO,'width:1920px;text-align:center');return {b:g.firstChild,sat,nt,cap};},
+  set(S,t){const p=mod(t,4.43);S.b.setAttribute('d',blobD(860,580,210,8,p*1.4,0.14));
+    const a=-0.6+p*0.3,r=lerp(250,330,eio(seg(p,1.0,1.6)))*(1-eio(seg(p,3.4,4.0)))+250*eio(seg(p,3.4,4.0));tr(S.sat,860+Math.cos(a)*r-14,580+Math.sin(a)*r-14);
+    typed(S.nt,'First draft: a calmer layout,\nroom for one idea per page.',(p-0.3)*26);show(S.nt,p<4.1?1:0);S.cap.textContent=p<2.2?'open a sketchbook':'changing layouts';}};
+</script>
+<script>
+// blob-note: loop 4.43 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['blob-note'].build(s);
+  window.setT=t=>FX4['blob-note'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

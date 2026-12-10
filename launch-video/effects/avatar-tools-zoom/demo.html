@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>avatar-tools-zoom</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['avatar-tools-zoom']={period:6,build(s){const G=abs(s,'left:0;top:0;width:1920px;height:1080px;transform-origin:640px 560px');
+  const ti=label(G,0,200,'Tools appear right <span style="color:'+C.blue+'">where you look</span>',56,700,C.w,SANS,'width:1920px;text-align:center');
+  const av=avatar(G,190,C.blue,'left:865px;top:470px');const T=[['Notes','chat',640,560],['Calendar','check',1280,560],['Camera','cam',700,800],['Map','next',1220,800]].map(([n,g,x,y])=>{const e=abs(G,`left:${x-60}px;top:${y-60}px`);tile(e,120,g,'left:0;top:0');label(e,0,136,n,24,520,C.g2,SANS,'width:120px;text-align:center');return e;});
+  const nc=card(s,560,230,800,620,30);avatar(nc,70,C.blue,'left:330px;top:44px');label(nc,0,150,'Notes, filed by morning',44,700,C.w,SANS,'width:800px;text-align:center');
+  [['Gather what you jot down','Keeps every page in one place.'],['Pull out the key points','Short summaries, ready when you are.']].forEach(([a,b],i)=>{tile(nc,56,i?'check':'chat',`left:60px;top:${280+i*140}px`);label(nc,140,284+i*140,a,30,700);label(nc,140,326+i*140,b,24,520,C.g3);});
+  return {G,T,nc};},
+  set(S,t){const p=mod(t,6);S.T.forEach((e,i)=>{const a=back(seg(p,0.3+i*0.25,0.65+i*0.25));e.style.transform=`scale(${Math.max(0,a)})`;show(e,a>0?1:0);});
+    const z=ei(seg(p,1.9,2.4)),zb=1-eo(seg(p,4.5,5.0));const zz=p<4.5?z:zb;S.G.style.transform=`scale(${1+zz*5})`;show(S.G,1-seg(p,2.25,2.4)*(p<4.6?1:0)+(p>4.6?1:0));
+    const n=eo(seg(p,2.35,2.75))*(1-seg(p,4.3,4.6));show(S.nc,n);S.nc.style.transform=`scale(${lerp(0.9,1,n)})`;}};
+</script>
+<script>
+// avatar-tools-zoom: loop 6 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['avatar-tools-zoom'].build(s);
+  window.setT=t=>FX4['avatar-tools-zoom'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

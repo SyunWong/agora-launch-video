@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>beat-hard-cut</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 9 ---------- beat-hard-cut: one phrase per beat, hard cut, each drifting up (ref v1 #9, v2 #3, "一拍一词的硬切") */
+FX['beat-hard-cut']={period:5.33,build(s){return {P:[['voice'],['video'],['chat','agents','too'],['anywhere,','anytime']].map(w=>wordLine(s,w,84,700,540))};},
+  set(S,t){const p=mod(t-2.67,5.33);const sch=[[0,1.0],[1.17,0.66],[2.0,1.17],[3.33,1.34]];
+    S.P.forEach((L,k)=>{const [st,d]=sch[k];const q=p-st;const on=q>=0&&q<d;L.place(0);
+      L.items.forEach((it,i)=>{const vis=on&&q>=i*0.16;show(it.e,vis?1:0);const up=q*38+(k===3?ei(seg(q,0.6,d))*170:0)+(k===2?ei(seg(q,0.8,d))*30:0);tr(it.e,it.x,L.cy-L.size*0.55-up);});});}};
+</script>
+<script>
+// beat-hard-cut: loop 5.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['beat-hard-cut'].build(s);
+  window.setT=t=>FX['beat-hard-cut'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

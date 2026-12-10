@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>blur-letter-in</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 2 ---------- blur-letter-in: letters sharpen from blur left to right, leave the same way (ref v1 #2) */
+FX['blur-letter-in']={period:2.4,build(s){return {l:letterLine(s,'hello.',200,700,C.w,540)};},
+  set(S,t){const p=mod(t-0.75,2.4);const L=S.l.L;
+    L.forEach((l,i)=>{const a=eo(seg(p,i*0.09,i*0.09+0.32));const b=seg(p,1.82+i*0.07,1.82+i*0.07+0.26);
+      const o=a*(1-b);const bl=(1-a)*30+b*30;show(l.e,o);l.e.style.filter=`blur(${bl.toFixed(1)}px)`;tr(l.e,l.x,S.l.cy);});}};
+</script>
+<script>
+// blur-letter-in: loop 2.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['blur-letter-in'].build(s);
+  window.setT=t=>FX['blur-letter-in'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

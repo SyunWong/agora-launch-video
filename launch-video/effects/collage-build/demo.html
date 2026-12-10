@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>collage-build</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['collage-build']={period:7,build(s){const im=pic(s,300,300,520,400,93,10);
+  const sun=svgBox(s,'left:700px;top:180px',240,240,[...Array(24)].map((_,i)=>{const a=i/24*6.283;return `<line x1="${120+Math.cos(a)*60}" y1="${120+Math.sin(a)*60}" x2="${120+Math.cos(a)*115}" y2="${120+Math.sin(a)*115}" stroke="#8F8F8F" stroke-width="3"/>`;}).join('')+'<circle cx="120" cy="120" r="44" fill="none" stroke="#8F8F8F" stroke-width="3"/>').parentNode;
+  const fold=svgBox(s,'left:520px;top:560px',640,260,`<path d="M0 260 L120 40 L360 0 L640 120 L560 260Z" fill="${C.blue}"/><path d="M120 40 L360 0 L300 260 L0 260Z" fill="${C.cyan}"/>`).parentNode;
+  const geo=svgBox(s,'left:1300px;top:560px',320,320,`<path d="M160 10 L310 160 L160 310 L10 160Z" fill="none" stroke="#5E5E5E" stroke-width="3"/><circle cx="160" cy="160" r="90" fill="none" stroke="#5E5E5E" stroke-width="3"/>`).parentNode;
+  const nt=label(s,1180,200,'',22,400,C.g2,MONO,'white-space:pre;line-height:1.6');const cap=label(s,700,470,'Paper keeps every fold.',48,700);return {P:[im,sun,fold,geo,cap],nt};},
+  set(S,t){const p=mod(t,7);const o=seg(p,5.8,6.4);S.P.forEach((e,i)=>{const a=back(seg(p,0.3+i*0.35,0.7+i*0.35));e.style.transform=`scale(${Math.max(0,a)}) rotate(${(1-Math.min(1,a))*-8}deg)`;show(e,(a>0?1:0)*(1-o));});
+    typed(S.nt,'fold once, keep it flat\nfold twice, it holds a shape\nfold again, it travels',(p-1.2)*30);show(S.nt,1-o);}};
+</script>
+<script>
+// collage-build: loop 7 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['collage-build'].build(s);
+  window.setT=t=>FX4['collage-build'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

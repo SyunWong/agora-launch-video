@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ring-to-device</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['ring-to-device']={period:4.33,build(s){const d=abs(s,'left:780px;top:360px;width:360px;height:360px');sq(d,0,0,360,360,C.blue,180);
+  const arc=svgBox(d,'left:0;top:0',360,360,`<circle cx="180" cy="180" r="130" fill="none" stroke="#000" stroke-width="14" stroke-dasharray="700 200" stroke-linecap="round"/>`);
+  const dev=abs(s,'left:0;top:0;width:1920px;height:1080px');sq(dev,600,380,220,320,C.panel,160,`border:2px solid ${C.line2};box-sizing:border-box`);sq(dev,1100,380,220,320,C.panel,160,`border:2px solid ${C.line2};box-sizing:border-box`);
+  card(dev,700,350,520,380,40);const core=sq(dev,880,410,160,160,C.blue,18);label(core,0,62,'core',30,400,'#000',MONO,'width:160px;text-align:center');
+  const wv=svgBox(dev,'left:800px;top:600px',320,60,'<path fill="none" stroke="'+C.cyan+'" stroke-width="8" stroke-linecap="round"/>');return {d,arc,dev,wv};},
+  set(S,t){const p=mod(t,4.33);S.arc.style.transform=`rotate(${p*220}deg)`;S.arc.style.transformOrigin='180px 180px';
+    const up=ei(seg(p,1.2,1.6)),down=back(seg(p,3.55,4.1));tr(S.d,0,p<2?-800*up:lerp(-800,0,down));show(S.d,p<1.62||p>3.5?1:0);
+    const di=eo(seg(p,1.9,2.35))*(1-seg(p,3.2,3.5));show(S.dev,di);S.dev.style.transform=`scale(${lerp(0.92,1,di)})`;
+    let d='M0 30';for(let x=0;x<=320;x+=10)d+=` L${x} ${30+18*Math.sin(x/28+p*8)}`;S.wv.firstChild.setAttribute('d',d);}};
+</script>
+<script>
+// ring-to-device: loop 4.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['ring-to-device'].build(s);
+  window.setT=t=>FX4['ring-to-device'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

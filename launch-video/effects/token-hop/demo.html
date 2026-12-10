@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>token-hop</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['token-hop']={period:2.47,build(s){const rows=[];for(let r=0;r<3;r++){const row=abs(s,`left:0;top:${260+r*230}px;width:4000px;height:110px`);for(let i=0;i<10;i++){const c=card(row,i*340-(r%2)*170,0,320,110,18,'#262626');label(c,30,34,i%2?'Send':'Waiting…',34,400,C.g1,MONO);}rows.push(row);}
+  const coin=abs(s,`left:0;top:0;width:90px;height:90px;border-radius:45px;background:${C.cyan}`);const A=[0,1,2].map(i=>abs(s,`left:${560+i*70}px;top:430px;width:60px;height:60px`,ALERT(PAL[i])));return {rows,coin,A};},
+  set(S,t){const p=mod(t-0.5,2.47);const H=[[0,200,315],[0.48,800,775],[0.9,1230,775],[1.5,560,545],[2.0,560,545],[2.47,200,315]];let x=200,y=315;
+    for(let i=0;i<H.length-1;i++){const [a,x1,y1]=H[i],[b,x2,y2]=H[i+1];if(p>=a&&p<=b){const k=eio(seg(p,a,b));x=lerp(x1,x2,k);y=lerp(y1,y2,k)-Math.sin(Math.PI*k)*120;}}tr(S.coin,x-45,y-45);
+    S.A.forEach((a,i)=>{const k=back(seg(p,1.55+i*0.06,1.75+i*0.06));show(a,p>1.55&&p<2.3?1:0);a.style.transform=`scale(${k})`;});}};
+</script>
+<script>
+// token-hop: loop 2.47 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['token-hop'].build(s);
+  window.setT=t=>FX3['token-hop'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

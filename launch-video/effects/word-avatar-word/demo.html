@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>word-avatar-word</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['word-avatar-word']={period:3.93,build(s){const a=tw('Think',96,700),b=tw('big',96,700),av=130,g=30,tot=a+g+av+g+b,x0=960-tot/2;
+  const L1=label(s,x0,490,'',96,700),A=avatar(s,av,C.blue,`left:${x0+a+g}px;top:478px`),B=label(s,x0+a+g+av+g,490,'',96,700);
+  const bub=card(s,x0+a+g+av-20,380,140,64,32,C.w,'border:none');label(bub,0,18,'Ooh!',28,700,'#000',SANS,'width:140px;text-align:center');return {L1,A,B,bub};},
+  set(S,t){const p=mod(t,3.93);const o=1-seg(p,3.2,3.6);typed(S.L1,'Think',(p-0.05)*14);typed(S.B,'big',(p-0.95)*12);show(S.L1,o);show(S.B,o);
+    const a=back(seg(p,0.5,0.8));S.A.e.style.transform=`scale(${Math.max(0,a)*o})`;blink(S.A,Math.sin(Math.PI*seg(p,1.6,1.75)));const bb=back(seg(p,0.9,1.15))*(1-seg(p,2.6,2.8));S.bub.style.transform=`scale(${Math.max(0,bb)})`;}};
+</script>
+<script>
+// word-avatar-word: loop 3.93 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['word-avatar-word'].build(s);
+  window.setT=t=>FX4['word-avatar-word'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

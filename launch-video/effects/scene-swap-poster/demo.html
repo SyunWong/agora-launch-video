@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>scene-swap-poster</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['scene-swap-poster']={period:5.9,build(s){const A=abs(s,'inset:0;transform-origin:50% 50%');sq(A,0,0,1920,1080,'#141414');pic(A,380,200,560,680,91,12);sq(A,1000,140,520,800,'#1F1F1F',10);sq(A,1060,620,380,240,C.blue,8);
+  const B=abs(s,'inset:0;transform-origin:50% 50%');sq(B,0,0,1920,1080,'#0F0F0F');[260,1260].forEach(x=>sq(B,x,120,400,900,'#1A1A1A',0,'border-radius:200px 200px 0 0'));const P=card(B,760,120,400,880,24);pic(P,20,20,360,700,92,14);
+  abs(P,'left:80px;top:760px',`<img src="${LOGO()}" style="width:240px;height:82px">`);return {A,B};},
+  set(S,t){const p=mod(t,5.9);const a=p<2.95;show(S.A,a?1:0);show(S.B,a?0:1);const k=a?p/2.95:(p-2.95)/2.95;(a?S.A:S.B).style.transform=`scale(${1+0.05*k})`;}};
+</script>
+<script>
+// scene-swap-poster: loop 5.9 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['scene-swap-poster'].build(s);
+  window.setT=t=>FX4['scene-swap-poster'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

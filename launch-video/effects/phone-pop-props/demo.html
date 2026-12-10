@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>phone-pop-props</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['phone-pop-props']={period:7.1,build(s){const ph=phone(s,400,820);ph.f.style.left='760px';ph.f.style.top='130px';label(ph.sc,40,90,'Watchlist',34,700);
+  for(let i=0;i<6;i++){const y=170+i*95;tile(ph.sc,60,ICONS[i],`left:36px;top:${y}px`);bar(ph.sc,112,y+12,140,14,'#333');bar(ph.sc,112,y+38,90,10);label(ph.sc,280,y+16,'$'+(20+i*7)+'.40',22,400,C.g1,MONO);}
+  const pr=[[560,300,()=>sq(s,0,0,150,150,C.cyan,75)],[1250,250,()=>sq(s,0,0,120,180,C.blue,0,'border-radius:60px 60px 60px 8px')],[1310,700,()=>tile(s,170,'next','left:0;top:0')],[520,720,()=>sq(s,0,0,200,120,'#262626',60)]]
+    .map(([x,y,f])=>({e:f(),x,y}));return {ph,pr};},
+  set(S,t){const p=mod(t,7.1);const po=1-eio(seg(p,2.4,2.8))+eo(seg(p,4.6,5.2));S.ph.f.style.opacity=Math.min(1,po);S.ph.f.style.transform=`scale(${lerp(0.85,1,Math.min(1,po))})`;
+    S.pr.forEach((q,i)=>{const a=back(seg(p,2.8+i*0.15,3.3+i*0.15)),o=ei(seg(p,6.3,6.8));tr(q.e,q.x+Math.sin(p*2+i)*10,q.y+Math.cos(p*2+i)*10-o*300,Math.max(0,a)*(1-o),` rotate(${(i-1.5)*12}deg)`);show(q.e,a>0&&o<1?1:0);});}};
+</script>
+<script>
+// phone-pop-props: loop 7.1 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['phone-pop-props'].build(s);
+  window.setT=t=>FX4['phone-pop-props'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>orbs-drift</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['orbs-drift']={period:6.1,build(s){const R=rnd(21);const O=[...Array(14)].map((_,i)=>{const z=R(),sz=lerp(30,170,z);const e=abs(s,`left:0;top:0;width:${sz}px;height:${sz}px;border-radius:50%;background:#1F1F1F;overflow:hidden`);
+    if(i%3==0)abs(e,`left:${sz*0.25}px;top:${sz*0.25}px;width:${sz*0.5}px;height:${sz*0.5}px;border-radius:50%;border:${Math.max(3,sz*0.08)}px solid ${C.blue};border-right-color:transparent;box-sizing:border-box`);
+    return {e,x:R()*2200,y:R()*1300,z,sz};});const st=[0,1].map(()=>svgBox(s,'left:0;top:0',60,60,`<path d="M30 0 Q34 26 60 30 Q34 34 30 60 Q26 34 0 30 Q26 26 30 0Z" fill="${C.cyan}"/>`).parentNode);return {O,st};},
+  set(S,t){const p=mod(t,6.1)/6.1;S.O.forEach(o=>{tr(o.e,mod(o.x-p*2200*(0.3+o.z*0.7)*0.5,2200)-150,mod(o.y-p*1300*(0.3+o.z*0.7)*0.25,1300)-110);});
+    S.st.forEach((e,i)=>{tr(e,i?1500:380,i?260:780,0.8+0.3*Math.sin(p*12.57+i*2),` rotate(${p*360*(i?1:-1)}deg)`);});}};
+</script>
+<script>
+// orbs-drift: loop 6.1 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['orbs-drift'].build(s);
+  window.setT=t=>FX4['orbs-drift'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

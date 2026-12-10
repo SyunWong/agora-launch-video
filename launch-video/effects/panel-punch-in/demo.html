@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>panel-punch-in</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['panel-punch-in']={period:2.47,build(s){const P=card(s,260,150,1400,780,32);tile(P,90,'mic','left:40px;top:40px');label(P,160,50,'Support agent',48,700);label(P,1100,56,'24 calls',40,700,C.cyan);
+  const sv=svgBox(P,'position:absolute;left:60px;top:300px',1280,420,`<polyline fill="none" stroke="${C.blue}" stroke-width="6" points="0,380 120,340 240,360 360,250 480,280 600,160 720,200 840,90 960,140 1080,40 1200,300"/>`);return {P};},
+  set(S,t){const p=mod(t-1.03,2.47);const k=Math.sin(Math.PI*eio(seg(p,0,1.3)));S.P.style.transformOrigin='30% 30%';S.P.style.transform=`scale(${1+0.45*k}) translate3d(${k*120}px,${k*80}px,0)`;S.P.style.background=k>0.3?'#0F2236':C.panel;}};
+</script>
+<script>
+// panel-punch-in: loop 2.47 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['panel-punch-in'].build(s);
+  window.setT=t=>FX3['panel-punch-in'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>logo-dots-assemble</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['logo-dots-assemble']={period:4.6,build(s){const tl=sq(s,750,495,90,90,C.blue,24);const lg=abs(s,'left:870px;top:488px;width:300px;height:103px',`<img src="${LOGO()}" style="width:300px;height:103px">`);
+  const D=[0,1,2].map(()=>sq(s,0,0,36,36,C.blue,18));return {tl,lg,D};},
+  set(S,t){const p=mod(t,4.6);const hide=eio(seg(p,1.6,1.9)),rev=eio(seg(p,3.8,4.2));const lw=1-hide+rev;S.lg.style.clipPath=`inset(0 ${(1-Math.min(1,lw))*100}% 0 0)`;
+    const split=seg(p,1.6,1.75),join=eio(seg(p,3.4,3.8));const tileOn=p<1.7||p>3.75;S.tl.style.transform=`scale(${p<1.7?1-split*0.6:back(seg(p,3.75,4.0))})`;show(S.tl,tileOn?1:0);
+    const spread=eo(seg(p,1.6,2.0))*(1-join);S.D.forEach((d,i)=>{const a=i*2.094+p*2.4;const r=110*spread;tr(d,lerp(795,960,spread)+Math.cos(a)*r-18,540+Math.sin(a)*r-18);show(d,p>1.62&&p<3.8?1:0);});}};
+</script>
+<script>
+// logo-dots-assemble: loop 4.6 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['logo-dots-assemble'].build(s);
+  window.setT=t=>FX4['logo-dots-assemble'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

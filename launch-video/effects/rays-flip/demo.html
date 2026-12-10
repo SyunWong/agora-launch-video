@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>rays-flip</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['rays-flip']={period:2.53,build(s){const g=svgBox(s,'left:0;top:0',1920,1080,[...Array(36)].map((_,i)=>{const a=i/36*6.283;return `<line x1="${960+Math.cos(a)*260}" y1="${520+Math.sin(a)*260}" x2="${960+Math.cos(a)*1300}" y2="${520+Math.sin(a)*1300}" stroke="#1F1F1F" stroke-width="${i%3?3:6}"/>`;}).join(''));
+  const c=abs(s,'left:840px;top:400px;width:240px;height:240px;border-radius:120px;background:'+C.blue+';display:flex;align-items:center;justify-content:center',glyph('bolt',120,'#000',2.4));return {g,c};},
+  set(S,t){const p=mod(t,2.53);S.g.style.transform=`rotate(${p*4}deg)`;S.g.style.transformOrigin='960px 520px';
+    S.c.style.transform=`translateY(${-30*Math.sin(Math.PI*p/2.53)}px) perspective(1200px) rotateY(${eio(seg(p,0.4,1.6))*360}deg) rotateX(${20*Math.sin(Math.PI*2*p/2.53)}deg)`;}};
+</script>
+<script>
+// rays-flip: loop 2.53 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['rays-flip'].build(s);
+  window.setT=t=>FX4['rays-flip'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>lens-pass</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['lens-pass']={period:3.83,build(s){const P=[[760,500],[900,420],[1040,470],[1160,560],[820,640],[980,620],[1100,700]];const T=P.map(([x,y],i)=>({e:tile(s,110,ICONS[i],'left:0;top:0'),x,y}));
+  const ti=label(s,0,220,'A calmer way to see it all',52,700,C.w,SANS,'width:1920px;text-align:center');const L=sq(s,0,0,440,440,'transparent',220,`border:6px solid ${C.g1};box-sizing:border-box`);return {T,L};},
+  set(S,t){const p=mod(t,3.83);const lx=lerp(-400,2300,eio(seg(p,0.6,3.0))),ly=560;tr(S.L,lx-220,ly-220);
+    S.T.forEach(o=>{const d=Math.hypot(o.x-lx,o.y-ly);const m=1+0.7*clamp(1-d/240);tr(o.e,o.x-55,o.y-55,m);});}};
+</script>
+<script>
+// lens-pass: loop 3.83 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['lens-pass'].build(s);
+  window.setT=t=>FX4['lens-pass'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

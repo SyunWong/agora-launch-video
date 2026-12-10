@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>inline-icon-swap</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 6 ---------- inline-icon-swap: a line types out with icon slots; the icons then swap one by one (ref v1 #6) */
+FX['inline-icon-swap']={period:4.0,build(s){
+  const sz=92,ln1=['Add ','(','#mic',')(','#cam',')('],ln2=['#chat',') to any app'];
+  const mkLine=(parts,y)=>{const out=[];parts.forEach(p=>{if(p[0]==='#'){out.push({icon:p.slice(1)});}else [...p].forEach(ch=>out.push({ch}));});
+    let x=0;out.forEach(o=>{o.w=o.icon?sz*1.05:tw(o.ch,sz,520);o.x=x;x+=o.w;});const off=960-x/2;out.forEach(o=>{o.x+=off;o.y=y;});return out;};
+  const A=[...mkLine(ln1,430),...mkLine(ln2,560)];
+  A.forEach(o=>{if(o.icon){o.e=abs(s,'left:0;top:0');o.t1=tile(o.e,sz*0.95,o.icon);o.t2=tile(o.e,sz*0.95,{mic:'wave',cam:'phone',chat:'bolt'}[o.icon]);o.t1.style.left=o.t2.style.left='0';}
+    else o.e=abs(s,txt(sz,520)+'left:0;top:0',o.ch===' '?'&nbsp;':o.ch);});return {A,sz};},
+  set(S,t){const p=mod(t-3.17,4.0);S.A.forEach((o,i)=>{const ap=i*0.045;const vis=p>=ap&&p<3.62;show(o.e,vis?1:0);tr(o.e,o.x,o.y-S.sz*0.5);
+    if(o.icon){const sw={mic:1.83,chat:1.5,cam:99}[o.icon];const k=eo(seg(p,sw,sw+0.25));show(o.t1,1-k);show(o.t2,k);tr(o.t1,0,0,lerp(1,0.6,k));tr(o.t2,0,0,lerp(0.6,1,k));
+      const pop=eo(seg(p,ap,ap+0.2));o.e.style.transform+=` scale(${lerp(0.5,1,pop)})`;}});}};
+</script>
+<script>
+// inline-icon-swap: loop 4.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['inline-icon-swap'].build(s);
+  window.setT=t=>FX['inline-icon-swap'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

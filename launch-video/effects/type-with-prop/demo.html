@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>type-with-prop</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 7 ---------- type-with-prop: a word types in while a prop swings into place beside it (ref v1 #7, v2 #1) */
+FX['type-with-prop']={period:2.67,build(s){const L=letterLine(s,'Agents',220,700,C.w,540);const shift=-110;L.L.forEach(l=>l.x+=shift);
+  const prop=abs(s,'left:0;top:0;transform-origin:50% 100%');const tl=tile(prop,200,'mic');return {L,prop,shift};},
+  set(S,t){const p=mod(t-1.83,2.67);const L=S.L.L;L.forEach((l,i)=>{const a=p>=i*0.12&&p<2.12;show(l.e,a?1:0);tr(l.e,l.x,S.L.cy);});
+    const k=seg(p,0.3,0.75);const rot=lerp(-28,0,back(k))+Math.sin(Math.max(0,p-0.75)*5)*2*Math.exp(-Math.max(0,p-0.75)*2);
+    show(S.prop,p<2.12?eo(seg(p,0.3,0.45)):0);S.prop.style.transform=`translate3d(${960+S.L.total/2+S.shift+40}px,${lerp(470,430,eo(k))}px,0) rotate(${rot}deg)`;}};
+</script>
+<script>
+// type-with-prop: loop 2.67 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['type-with-prop'].build(s);
+  window.setT=t=>FX['type-with-prop'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

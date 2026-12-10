@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>phrase-tail-swap</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 24 ---------- phrase-tail-swap: the tail of a line drops off word by word; new words pop in wide and gather (ref v4 #1) */
+FX['phrase-tail-swap']={period:3.0,build(s){const A=x=>[x];return gatherBuild(s,[['Build',A('voice'),A('agents'),'today'],['Build',A('voice'),A('agents'),'with','one','command']],64);},
+  set(S,t){const p=mod(t-0.1,3.0);const [P1,P2]=S.P;
+    if(p<1.33){gatherPhrase(P1,p,1.33,{step:0.17,gap:40});P2.items.forEach(it=>show(it.e,0));}
+    else{const q=p-1.33;P1.items.forEach(it=>show(it.e,0));
+      // first 3 words stay, the rest pop in wide and gather
+      const n=P2.items.length,step=0.07;const close=eio(seg(q,0.1+(n-3)*step,0.1+(n-3)*step+0.45));P2.place(i=>i>=3?lerp(70,0,close):0);
+      P2.items.forEach((it,i)=>{const a=i<3?1:eo(seg(q,0.1+(i-3)*step,0.1+(i-3)*step+0.12));show(it.e,p<2.95?a:0);tr(it.e,it.x,P2.cy-P2.size*0.55);});}}};
+</script>
+<script>
+// phrase-tail-swap: loop 3.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['phrase-tail-swap'].build(s);
+  window.setT=t=>FX['phrase-tail-swap'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

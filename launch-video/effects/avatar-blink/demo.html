@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>avatar-blink</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['avatar-blink']={period:2.33,build(s){return {av:avatar(s,320,C.blue,'left:800px;top:380px')};},
+  set(S,t){const p=mod(t,2.33);const b=Math.max(Math.sin(Math.PI*seg(p,0.6,0.74)),Math.sin(Math.PI*seg(p,1.7,1.84)));const dx=26*Math.sin(Math.PI*2*p/2.33);
+    blink(S.av,b,dx);S.av.e.style.transform=`scale(${1+0.04*Math.sin(Math.PI*seg(p,0.58,0.8))})`;}};
+</script>
+<script>
+// avatar-blink: loop 2.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['avatar-blink'].build(s);
+  window.setT=t=>FX4['avatar-blink'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

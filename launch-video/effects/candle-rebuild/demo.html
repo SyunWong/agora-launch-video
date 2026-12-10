@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>candle-rebuild</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['candle-rebuild']={period:3.37,build(s){const R=rnd(2);const C_=[];let y=560;for(let i=0;i<30;i++){y+=Math.sin(i*0.4)*40+(R()-0.5)*50;const h=40+R()*120,up=R()>0.45;C_.push({e:sq(s,300+i*44,y-h/2,26,h,up?C.blue:'#5E5E5E',3),w:sq(s,312+i*44,y-h/2-30,3,h+60,up?C.blue:'#5E5E5E'),y});}
+  const coins=[0,1,2].map(i=>abs(s,`left:0;top:0;width:60px;height:60px;border-radius:30px;background:#1F1F1F;border:3px solid ${i?C.g2:C.cyan};box-sizing:border-box`));return {C_,coins};},
+  set(S,t){const p=mod(t-1.15,3.37);S.C_.forEach((c,i)=>{const a=eo(seg(p,i*0.045,i*0.045+0.25));const out=p>3.0||p<0?1:0;[c.e,c.w].forEach(e=>{show(e,a);e.style.transformOrigin='50% 100%';e.style.transform=`scaleY(${a})`;});});
+    S.coins.forEach((c,i)=>{const k=Math.min(29,Math.floor(seg(p,0,1.35)*29));const cc=S.C_[k];const b=Math.abs(Math.sin(p*9+i))*40;tr(c,300+k*44-17+i*20,cc.y-220-i*70-b);show(c,p<2.9?1:0);});}};
+</script>
+<script>
+// candle-rebuild: loop 3.37 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['candle-rebuild'].build(s);
+  window.setT=t=>FX3['candle-rebuild'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>mg-dots-to-wave</title></head><body>
+<script src="../_mg.js"></script>
+<script>
+/* mg-dots-to-wave: a scattered dot field gathers into a vertical capsule, packs into one bar, then brackets open and the bar spreads into a dotted waveform; the caption types under it */
+(function(){
+const N=520,R=rng(7),P=[];const CX=960,CY=500;
+for(let i=0;i<N;i++){const sx=R()*1920,sy=120+R()*840;let tx,ty;
+  if(i<N*0.55){const a=R()*Math.PI*2;const w=34,h=120;tx=CX+Math.cos(a)*w;ty=CY+Math.max(-h,Math.min(h,Math.sin(a)*(h+40)));}
+  else{tx=CX+(R()-0.5)*26;ty=CY+(R()-0.5)*230;}
+  P.push({sx,sy,tx,ty,d:R()*0.25,ph:R()*7,g:R()<0.18});}
+FX['mg-dots-to-wave']={period:3.6,draw(ctx,t){
+  const fadeAll=1-seg(t,3.3,3.6);
+  if(t<1.45){
+    const fin=seg(t,0,0.35);
+    P.forEach(p=>{const m=eio(seg(t,0.45+p.d,1.0+p.d));const k=eio(seg(t,1.05,1.4)); // capsule, then pack into a bar
+      let x=lerp(p.sx+Math.sin(t*1.3+p.ph)*8,p.tx,m),y=lerp(p.sy+Math.cos(t*1.1+p.ph)*8,p.ty,m);
+      x=lerp(x,CX+(p.tx-CX)*0.18,k);y=lerp(y,CY+(p.ty-CY)*0.85,k);
+      ctx.fillStyle=m>0.6?(p.g?M.green:(k>0.5?M.blue:M.ink)):M.ink;ctx.globalAlpha=fin*lerp(0.55,1,m);const s=lerp(2,3,m);ctx.fillRect(x-s/2,y-s/2,s,s);});
+    ctx.globalAlpha=1;
+  }
+  if(t>=1.4){
+    const o=eo(seg(t,1.4,1.85));
+    brackets(ctx,CX,CY,lerp(80,660,o),lerp(280,250,o),M.ink,5,24,fadeAll);
+    waveDots(ctx,CX,CY,lerp(14,580,o),lerp(250,220,o),t,fadeAll);
+    const line='Hello, mind if I jump in?';const n=typed(t,1.95,26);
+    ctx.globalAlpha=fadeAll*(1-seg(t,3.0,3.3)*0.6);const w=mono(ctx,line.slice(0,n),CX,CY+190,34,M.ink,{align:'center'});ctx.globalAlpha=1;
+  }
+}};
+})();
+mgDemo('mg-dots-to-wave');
+</script></body></html>

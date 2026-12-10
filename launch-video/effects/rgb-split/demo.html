@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>rgb-split</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 3 ---------- rgb-split: a two-frame colour split glitch on a still word (ref v1 #3, "RGB 分离") */
+FX['rgb-split']={period:2.4,build(s){const W='agents',sz=200,w=tw(W,sz);const mk=c=>{const e=abs(s,txt(sz,700,c)+'left:0;top:0',W);return e;};
+  const b=mk(C.blue),c=mk(C.cyan),m=mk(C.w);return {b,c,m,w,sz};},
+  set(S,t){const p=mod(t-1.75,2.4);const on=p<0.12;const f=Math.floor(p*60);const j=[[10,-4],[16,3],[8,6],[14,-2],[18,4],[12,0],[6,2]][f%7];
+    const x=960-S.w/2,y=540-S.sz*0.55;tr(S.m,x,y);
+    show(S.b,on?0.95:0);show(S.c,on?0.95:0);if(on){tr(S.b,x-j[0],y+j[1]);tr(S.c,x+j[0]*0.7,y-j[1]);}}};
+</script>
+<script>
+// rgb-split: loop 2.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['rgb-split'].build(s);
+  window.setT=t=>FX['rgb-split'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

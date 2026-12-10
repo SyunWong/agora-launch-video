@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>number-roll</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* number-roll: a phone number scrambles and locks digit by digit; a call card pops, transcript lines follow (v5 #9) */
+FX2['number-roll']={period:4.17,build(s){const N=label(s,820,180,'',88,700);const sy=label(s,820,300,'● Synced to your calendar',30,520,C.cyan);
+  const call=card(s,820,380,900,130,30);tile(call,80,'phone','left:26px;top:25px');label(call,130,30,'Support line',34,700);label(call,130,76,'Taking notes · 0:02',24,520,C.cyan);
+  const tr1=card(s,820,540,620,84,24,'#141414');label(tr1,28,24,'Could I move this to Thursday?',26,520);const tr2=card(s,1100,640,620,84,24,C.blue);label(tr2,28,24,'Thursday at 3 is open.',26,520,'#000');
+  const cap=label(s,820,800,'Notes ready <span style="color:'+C.blue+'">before you hang up.</span>',64,700);const side=card(s,120,180,560,720,30);for(let i=0;i<5;i++)bar(side,40,60+i*120,i===2?380:300,18,i===2?C.blue:'#333');return {N,sy,call,tr1,tr2,cap};},
+  set(S,t){const p=mod(t+0.1,4.17);const F='+1 (408) 555-0175';const R=rnd(Math.floor(p*30));let out='';
+    for(let i=0;i<F.length;i++){const lock=0.45+i*0.025;out+=/\d/.test(F[i])&&p<lock?Math.floor(R()*10):F[i];}S.N.textContent=p>=0.4&&p<3.9?out:'';
+    const ph=(a,d=0.25)=>eo(seg(p,a,a+d))*(1-seg(p,3.75,3.95));show(S.sy,ph(0.9));const c=back(seg(p,1.4,1.7));show(S.call,ph(1.4));S.call.style.transform=`scale(${lerp(0.8,1,c)})`;
+    show(S.tr1,ph(2.0));show(S.tr2,ph(2.5));const cb=ph(0.5,0.5);show(S.cap,cb);S.cap.style.filter=`blur(${(1-cb)*10}px)`;}};
+</script>
+<script>
+// number-roll: loop 4.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['number-roll'].build(s);
+  window.setT=t=>FX['number-roll'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

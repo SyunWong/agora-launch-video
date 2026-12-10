@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>tracking-in</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 15 ---------- tracking-in: letters close in from wide spacing and blur, word by word (ref v3 #1) */
+FX['tracking-in']={period:2.43,build(s){const words=['Prompt','less,','ship','more'];const size=96;const full=words.join(' ');const L=letterLine(s,full,size,700,C.w,540);
+  let wi=0;L.L.forEach(l=>{l.wi=wi;if(l.ch===' ')wi++;});return {L,words};},
+  set(S,t){const p=mod(t-0.70,2.43);const L=S.L.L;const cx=960;
+    L.forEach((l,i)=>{const st=l.wi*0.22;const k=eo(seg(p,st,st+0.55));const spread=(1-k)*(l.x+l.w/2-cx)*0.35;const on=p<2.05;
+      show(l.e,on?seg(p,st,st+0.3):0);l.e.style.filter=`blur(${((1-k)*10).toFixed(1)}px)`;tr(l.e,l.x+spread,S.L.cy);});}};
+</script>
+<script>
+// tracking-in: loop 2.43 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['tracking-in'].build(s);
+  window.setT=t=>FX['tracking-in'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

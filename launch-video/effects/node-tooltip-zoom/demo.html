@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>node-tooltip-zoom</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['node-tooltip-zoom']={period:4.35,build(s){const cam=abs(s,'left:0;top:0;width:1920px;height:1080px;transform-origin:860px 540px');const n=abs(cam,`left:800px;top:480px;width:120px;height:120px;border-radius:60px;background:${C.blue};border:8px solid #6FC3FE;box-sizing:border-box`);
+  const log=label(cam,980,140,'CHECK  call 6\n  line: support-2\n  wait:  4 s\n  turns: 14\n  intent: billing\n  gap: 38 s\n\n  Late answers: 1\n  Fix saves: 12 s',32,400,C.g1,MONO,'line-height:1.45');
+  const tip=card(cam,360,400,400,0,26,'#fff');const rows=[['suggested_fix','swap'],['time_saved','12 s'],['priority','high']].map(([a,b],i)=>{label(tip,26,26+i*50,a,26,700,'#000');return label(tip,280,26+i*50,b,24,700,'#000',SANS,`background:${i===2?C.cyan:'#D9D9D9'};padding:2px 10px;border-radius:12px`);});
+  const note=label(tip,26,190,'',24,400,'#333',MONO,'width:350px;white-space:normal;line-height:1.4');const al=abs(cam,'left:620px;top:470px;width:120px;height:120px;border-radius:24px;background:#fff;padding:20px;box-sizing:border-box',ALERT(C.blue));return {cam,tip,note,al};},
+  set(S,t){const p=mod(t-0.02,4.35);const h=lerp(170,330,eio(seg(p,1.6,2.2)));const on=p>0.02&&p<3.2;S.tip.style.height=(on?(p<0.45?lerp(80,170,eo(seg(p,0,0.45))):h):0)+'px';show(S.tip,on?1:0);
+    typed(S.note,'next_step: move stops 14 and 15 so the agent answers before the hold music.',(p-2.2)/0.03);const z=eio(seg(p,3.1,3.6))*(1-eio(seg(p,3.9,4.35)));S.cam.style.transform=`scale(${lerp(1,8,z)})`;show(S.al,p>=3.9||p<0.02?1:0);}};
+</script>
+<script>
+// node-tooltip-zoom: loop 4.35 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['node-tooltip-zoom'].build(s);
+  window.setT=t=>FX3['node-tooltip-zoom'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

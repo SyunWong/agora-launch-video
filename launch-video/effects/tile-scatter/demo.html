@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>tile-scatter</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* tile-scatter: a collage of tiles pops in one by one, floats, then clears together (v6 #4) */
+FX2['tile-scatter']={period:3.33,build(s){const R=rnd(7);const T=[[260,160,220,'mic'],[620,300,360,'chat'],[1180,120,200,'wave'],[1300,420,260,'phone'],[200,620,240,'bolt'],[760,700,220,'cam'],[1500,760,240,'mic'],[1060,560,180,'chat']].map(([x,y,w,g],i)=>{const c=card(s,x,y,w,w,30);abs(c,`left:${w*0.25}px;top:${w*0.25}px`,glyph(g,w*0.5,i%3?C.blue:C.cyan,1.6));return {c,ph:R()*6};});return {T};},
+  set(S,t){const p=mod(t,3.33);S.T.forEach((o,i)=>{const at=i*0.1;const a=eo(seg(p,at,at+0.35));const out=seg(p,2.67,2.83);show(o.c,a*(1-out));o.c.style.filter=`blur(${(1-a)*8}px)`;
+    o.c.style.transform=`translate3d(0,${Math.sin(t*1.5+o.ph)*6}px,0) scale(${lerp(0.88,1,a)})`;});}};
+</script>
+<script>
+// tile-scatter: loop 3.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['tile-scatter'].build(s);
+  window.setT=t=>FX['tile-scatter'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

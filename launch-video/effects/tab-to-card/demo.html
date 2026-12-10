@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>tab-to-card</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* tab-to-card: a tab label morphs, its underline slides, the tab grows into a card that fills and expands (v7 #2) */
+FX2['tab-to-card']={period:5.83,build(s){const tabs=['Overview','Recent calls','Settings'].map((x,i)=>label(s,560+i*300,330,x,34,520,i===1?C.w:C.g2));const ul=bar(s,860,385,200,4,C.blue);
+  const c=card(s,560,300,800,120,28);const head=label(c,36,36,'Recent calls',34,700);const cnt=label(c,620,40,'12 today',26,520,C.g2);const rows=[0,1,2,3,4].map(i=>{const r=abs(c,`left:36px;top:${120+i*110}px;width:728px;height:90px`);abs(r,`left:0;top:16px;width:56px;height:56px;border-radius:28px;background:${[C.blue,C.cyan,'#5E5E5E','#8F8F8F','#B3B3B3'][i]}`);bar(r,80,22,280,16,'#333');bar(r,80,56,400,12);label(r,600,20,String(1280-i*210),26,700);return r;});return {tabs,ul,c,rows};},
+  set(S,t){const p=mod(t-0.33,5.83);const tOn=p<1.4;S.tabs.forEach((e,i)=>show(e,tOn?eo(seg(p,0,0.2)):0));S.tabs[1].textContent=p<0.4?'Calls (36)':'Recent calls';tr(S.ul,lerp(-300,0,eio(seg(p,0.35,0.8))),0);show(S.ul,tOn?1:0);
+    const g=eio(seg(p,1.17,1.5)),g2=eio(seg(p,1.8,2.5)),g3=eio(seg(p,3.1,3.5));show(S.c,p>=1.17&&p<4.6?1-seg(p,4.2,4.6):0);const h=lerp(lerp(120,240,g),680,g2);S.c.style.height=h+'px';S.c.style.width=lerp(lerp(300,800,g),620,g3)+'px';S.c.style.background=g3>0.5?'#000':C.panel;
+    tr(S.c,lerp(300,0,g)+g3*90,lerp(0,-60,g2)-g3*80,1);S.rows.forEach((r,i)=>{const a=eo(seg(p,1.6+i*0.15,1.9+i*0.15));show(r,a);});}};
+</script>
+<script>
+// tab-to-card: loop 5.83 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['tab-to-card'].build(s);
+  window.setT=t=>FX['tab-to-card'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

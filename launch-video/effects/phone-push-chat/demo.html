@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>phone-push-chat</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* phone-push-chat: a phone rises and pushes the headline out; messages pop in; the phone drops and the headline returns (v5 #7) */
+FX2['phone-push-chat']={period:4.17,build(s){const H=label(s,0,480,'ask your <span style="color:'+C.cyan+'">agent</span>',84,700,C.w,SANS,'width:1920px;text-align:center');const P=phone(s,560,1100);
+  const M=[[1,'Can you move my booking?'],[0,'Sure, which day works?'],[1,'Friday morning'],[0,'Done. Friday 9:30 am.']].map(([me,x],i)=>{const b=abs(P.sc,`top:${200+i*130}px;${me?'right':'left'}:30px;padding:20px 26px;border-radius:26px;background:${me?C.blue:'#1F1F1F'};`+txt(26,520,me?'#000':C.w),x);return b;});return {H,P,M};},
+  set(S,t){const p=mod(t-0.17,4.17);const up=eo(seg(p,0,0.5)),down=ei(seg(p,3.4,3.8));tr(S.P.f,960-280,lerp(1100,330,up)+down*800);
+    tr(S.H,0,-lerp(0,620,eo(seg(p,0,0.5)))+lerp(0,620,eo(seg(p,3.5,3.95))));
+    S.M.forEach((m,i)=>{const at=0.5+i*0.65;const k=back(seg(p,at,at+0.25));show(m,p>=at?1:0);m.style.transform=`scale(${lerp(0.6,1,k)})`;m.style.transformOrigin=i%2?'0 50%':'100% 50%';});}};
+</script>
+<script>
+// phone-push-chat: loop 4.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['phone-push-chat'].build(s);
+  window.setT=t=>FX['phone-push-chat'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

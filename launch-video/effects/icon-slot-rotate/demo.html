@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>icon-slot-rotate</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* icon-slot-rotate: a share icon opens into "via [slot] Name"; the slot and name rotate through destinations (v7 #9) */
+FX2['icon-slot-rotate']={period:5.5,build(s){const via=label(s,640,515,'via',48,520,C.g1);const box=card(s,800,450,190,190,40);const ic=['phone','chat','cam'].map(g=>abs(box,'left:45px;top:45px',glyph(g,100,C.blue,1.6)));const share=abs(box,'left:45px;top:45px',glyph('bolt',100,C.w,1.6));
+  const W=['Phone','Chat','Video'].map(w=>label(s,1030,515,w,48,700));return {via,box,ic,share,W};},
+  set(S,t){const p=mod(t,5.5);// 0-0.6 share icon; 0.67-1.0 open; slots at 1.17, 2.33, 3.17; close 5.0
+    const o=eio(seg(p,0.67,1.0))*(1-eio(seg(p,5.0,5.3)));tr(S.box,lerp(70,0,o),0,lerp(0.5,1,o));show(S.via,o);show(S.share,1-o);
+    const sch=[1.17,2.33,3.17,99];S.ic.forEach((e,i)=>{const a=eo(seg(p,sch[i],sch[i]+0.25)),b=eo(seg(p,sch[i+1],sch[i+1]+0.25));show(e,o>0.5?a*(1-b):0);tr(e,0,(1-a)*-120+b*120);});
+    S.W.forEach((w,i)=>{const a=eo(seg(p,sch[i]+0.3,sch[i]+0.5)),b=seg(p,sch[i+1],sch[i+1]+0.15);show(w,o>0.5?a*(1-b):0);w.style.color=p<sch[i]+0.8?C.cyan:C.w;});}};
+</script>
+<script>
+// icon-slot-rotate: loop 5.5 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['icon-slot-rotate'].build(s);
+  window.setT=t=>FX['icon-slot-rotate'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>parallax-lift</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 23 ---------- parallax-lift: title and ground slab lift out together at different speeds; the next scene rises from below (ref v3 #9) */
+FX['parallax-lift']={period:4.0,build(s){const g=abs(s,`left:-40px;top:640px;width:2000px;height:600px;background:${C.panel};border-top:1.5px solid ${C.line2};`);
+  const T=abs(s,txt(150,400,C.w,MONO)+'left:0;top:0;width:1920px;text-align:center','agora-2');return {g,T};},
+  set(S,t){const p=mod(t-0.33,4.0);const inn=eo(seg(p,0,0.55)),out=ei(seg(p,1.54,2.15));
+    tr(S.g,0,lerp(500,0,inn)-out*900);tr(S.T,0,lerp(620,420,inn)-out*620);show(S.g,p<2.2?1:0);show(S.T,p<2.2?1:0);}};
+</script>
+<script>
+// parallax-lift: loop 4.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['parallax-lift'].build(s);
+  window.setT=t=>FX['parallax-lift'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

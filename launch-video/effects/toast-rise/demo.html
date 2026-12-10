@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>toast-rise</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 31 ---------- toast-rise: a notification rises from below, overshoots a touch, settles, drops away (ref v4 #8) */
+FX['toast-rise']={period:2.4,build(s){const c=abs(s,`left:${960-330}px;top:0;width:660px;height:150px;background:${C.panel};border:1.5px solid ${C.line2};border-radius:28px;box-sizing:border-box`);
+  tile(c,86,'phone','left:30px;top:31px');abs(c,txt(34,700)+'left:140px;top:38px','Agent joined the call');abs(c,txt(26,520,C.g2)+'left:140px;top:84px','Support agent · just now');return {c};},
+  set(S,t){const p=mod(t-0.23,2.4);const k=back(seg(p,0,0.45)),o=ei(seg(p,1.64,1.98));show(S.c,p<2.0?1:0);tr(S.c,0,lerp(1100,465,k)+o*700);}};
+</script>
+<script>
+// toast-rise: loop 2.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['toast-rise'].build(s);
+  window.setT=t=>FX['toast-rise'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

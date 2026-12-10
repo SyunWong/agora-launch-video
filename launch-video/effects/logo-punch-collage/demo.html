@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>logo-punch-collage</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['logo-punch-collage']={period:3.17,build(s){const L=abs(s,'inset:0');const lg=el('img','position:absolute;left:660px;top:430px;width:600px',L);lg.src=LOGO();
+  const C2=abs(s,'inset:0');card(C2,0,0,520,560,0,'#1F1F1F');card(C2,1340,0,580,420,0,C.blue);label(C2,1380,280,'next',140,700,'#000');card(C2,1000,620,920,460,0,C.cyan);label(C2,1040,680,'live captions',96,700,'#000');label(C2,560,560,'where calls are heading',40,700);return {L,C2,lg};},
+  set(S,t){const p=mod(t-0.03,3.17);const c=p>2.6&&p<3.0;show(S.L,c?0:1);show(S.C2,c?1:0);tr(S.lg,0,0,p<0.4?lerp(0.6,1,eo(seg(p,0,0.35))):1);}};
+</script>
+<script>
+// logo-punch-collage: loop 3.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['logo-punch-collage'].build(s);
+  window.setT=t=>FX3['logo-punch-collage'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

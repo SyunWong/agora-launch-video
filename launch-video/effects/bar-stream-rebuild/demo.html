@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>bar-stream-rebuild</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['bar-stream-rebuild']={period:5.0,build(s){const A=card(s,300,100,1320,880,30);label(A,40,40,'Plan: support refresh',44,700);for(let i=0;i<8;i++)bar(A,40,140+i*70,600+((i*137)%500),16,'#333');
+  const bars=[];for(let i=0;i<22;i++)bars.push(sq(s,0,200+i*30,0,14,i%3?'#14283A':C.blue,7));const B=card(s,300,100,1320,880,30);label(B,40,40,'Onboarding refresh',44,700,C.cyan);for(let i=0;i<8;i++)bar(B,40,140+i*70,500+((i*251)%600),16,i===2?C.blue:'#333');return {A,bars,B};},
+  set(S,t){const p=mod(t-0.4,5.0);show(S.A,p<1.6?1-seg(p,1.3,1.6):(p>4.4?seg(p,4.4,4.8):0));S.bars.forEach((b,i)=>{const a=seg(p,1.4+i*0.02,1.9+i*0.02),o=seg(p,2.6+i*0.02,3.0+i*0.02);b.style.width=(1300*eio(a)*(1-o))+'px';tr(b,300+1300*eio(o),0);show(b,p>1.4&&p<3.1?1:0);});
+    const bb=eo(seg(p,2.7,3.1));show(S.B,p>2.7&&p<4.4?bb*(1-seg(p,4.1,4.4)):0);}};
+</script>
+<script>
+// bar-stream-rebuild: loop 5.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['bar-stream-rebuild'].build(s);
+  window.setT=t=>FX3['bar-stream-rebuild'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

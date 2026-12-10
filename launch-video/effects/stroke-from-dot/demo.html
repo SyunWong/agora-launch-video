@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>stroke-from-dot</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['stroke-from-dot']={period:2.4,build(s){
+  const g=svgBox(s,'left:0;top:0',1920,1080,`<path d="M800 650 C840 360 960 340 990 560 S1110 720 1140 400" fill="none" stroke="${C.blue}" stroke-width="40" stroke-linecap="round"/>`);
+  const pth=g.querySelector('path');const L=pth.getTotalLength();pth.style.strokeDasharray=L;
+  const base=sq(s,760,712,400,16,C.w,8);const dot=sq(s,780,0,40,40,C.blue,20);return {pth,L,base,dot};},
+  set(S,t){const p=mod(t,2.4);const fall=ei(seg(p,0,0.4));tr(S.dot,0,lerp(200,630,fall));show(S.dot,p<0.45?1:0);
+    const d=eo(seg(p,0.4,1.0)),e=eio(seg(p,1.7,2.25));S.pth.style.strokeDashoffset=p<1.7?S.L*(1-d):-S.L*e;
+    const b=eo(seg(p,0.45,0.9))*(1-eio(seg(p,1.75,2.3)));S.base.style.transform=`scaleX(${Math.max(0.04,b)})`;show(S.base,p>0.42&&p<2.32?1:0);}};
+</script>
+<script>
+// stroke-from-dot: loop 2.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['stroke-from-dot'].build(s);
+  window.setT=t=>FX4['stroke-from-dot'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>type-then-collage</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 14 ---------- type-then-collage: a sentence types, then cut-out pieces fly in from the edges (ref v2 #9) */
+FX['type-then-collage']={period:4.17,build(s){const S='Here is what your agent heard';const L=letterLine(s,S,44,520,C.w,540);
+  const caret=abs(s,`left:0;top:0;width:3px;height:52px;background:${C.cyan}`);
+  const a=abs(s,`left:180px;top:150px;width:420px;height:300px;background:${C.panel};border:1.5px solid ${C.line2};border-radius:24px;box-sizing:border-box;padding:40px;`+txt(64,700,C.g1),'transcript');
+  const ch=abs(s,`left:220px;top:640px;width:560px;height:330px;background:${C.panel};border:1.5px solid ${C.line2};border-radius:24px;`);
+  for(let i=0;i<9;i++)abs(ch,`left:${50+i*54}px;bottom:50px;width:30px;height:${[90,140,110,190,160,220,130,240,180][i]}px;background:${i%3==2?C.cyan:C.blue};border-radius:6px`);
+  const b=abs(s,`left:1050px;top:640px;width:560px;height:300px;background:${C.blue};border-radius:24px;box-sizing:border-box;padding:40px;`+txt(96,700,'#000'),'agent');
+  const g=abs(s,`left:1460px;top:110px;width:300px;height:150px;background:${C.panel};border:2px solid ${C.cyan};border-radius:24px;box-sizing:border-box;padding:30px 40px;`+txt(84,700,C.cyan),'live');
+  return {L,caret,pieces:[[a,-1,-1,-0.34],[ch,-1,1,0],[b,1,1,0.17],[g,1,-1,0.67]]};},
+  set(S,t){const p=mod(t,4.17);const u=p<1.67?p+4.17:p;const L=S.L.L;const tp=u-1.83;const n=clamp(Math.floor(tp/0.05),0,L.length);
+    L.forEach((l,i)=>{show(l.e,tp>=0&&i<n?1:0);tr(l.e,l.x,S.L.cy);});
+    const cx=n>0?L[n-1].x+L[n-1].w:L[0].x;show(S.caret,tp>=0&&tp<2.0&&(n<L.length||Math.floor(tp*2.5)%2==0)?1:0);tr(S.caret,cx+4,S.L.cy-4);
+    S.pieces.forEach(([e,dx,dy,at])=>{const a0=3.83+at;const vis=u>=a0;show(e,vis?1:0);const kk=back(seg(u,a0,a0+0.32));tr(e,dx*(1-kk)*700,dy*(1-kk)*500);});}};
+</script>
+<script>
+// type-then-collage: loop 4.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['type-then-collage'].build(s);
+  window.setT=t=>FX['type-then-collage'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

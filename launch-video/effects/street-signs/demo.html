@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>street-signs</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['street-signs']={period:4.67,build(s){svgBox(s,'left:0;top:0',1920,1080,`<path d="M0 260 L860 560 L860 700 L0 1080Z" fill="#141414" stroke="#262626" stroke-width="2"/><path d="M1920 260 L1060 560 L1060 700 L1920 1080Z" fill="#141414" stroke="#262626" stroke-width="2"/><path d="M0 1080 L860 700 L1060 700 L1920 1080Z" fill="#0C0C0C"/><path d="M960 1080 L960 700" stroke="#333" stroke-width="6" stroke-dasharray="40 30"/>`);
+  label(s,0,120,'Small shops, <span style="color:'+C.blue+'">big Saturdays.</span>',60,700,C.w,SANS,'width:1920px;text-align:center');
+  const G=[];for(let i=0;i<5;i++){const k=i/5;[0,1].forEach(side=>{const x=side?lerp(1700,1110,k):lerp(150,700,k),y=lerp(560,600,k),sz=lerp(130,50,k);G.push({e:abs(s,`left:${x-sz/2}px;top:${y-sz}px;width:${sz}px;height:${sz}px;border-radius:${sz*0.24}px;background:${C.panel};border:2px solid ${(i+side)%3?C.line2:C.blue};box-sizing:border-box;display:flex;align-items:center;justify-content:center`,glyph(ICONS[(i*2+side)%10],sz*0.55)),d:i*0.3+side*0.15});});}return {G};},
+  set(S,t){const p=mod(t,4.67);S.G.forEach(g=>{const a=back(seg(p,0.4+g.d,0.75+g.d)),o=seg(p,3.8,4.3);g.e.style.transform=`scale(${Math.max(0,a)*(1-o)})`;});}};
+</script>
+<script>
+// street-signs: loop 4.67 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['street-signs'].build(s);
+  window.setT=t=>FX4['street-signs'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

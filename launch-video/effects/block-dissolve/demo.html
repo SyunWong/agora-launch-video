@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>block-dissolve</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* block-dissolve: a panel breaks into square blocks that clear in a stepped diagonal, revealing the next state (v7 #5) */
+FX2['block-dissolve']={period:2.67,build(s){const A=card(s,300,200,1320,680,36);const it=label(A,50,50,'',40,520);[0,1,2].forEach(i=>tile(A,110,['cam','mic','chat'][i],`left:${360+i*200}px;top:400px`));
+  const B=abs(s,'inset:0');const G=[];for(let y=0;y<9;y++)for(let x=0;x<16;x++)G.push({e:abs(B,`left:${x*120}px;top:${y*120}px;width:120px;height:120px;background:${(x+y)%3?C.panel:'#14283A'}`),x,y});return {A,it,B,G};},
+  set(S,t){const p=mod(t-0.5,2.67);// 0-0.5 blocks cover; 0.5-0.7 dissolve; then panel types
+    typed(S.it,'Plan a calmer Sunday…',(p-0.7)/0.04);const cover=p<0.7;show(S.A,p>=0.6||p>2.5?1:0);
+    S.G.forEach(g=>{const d=(g.x+g.y)/24;const inn=seg(p,-0.02+d*0.1,d*0.1),out=seg(p,0.5+d*0.2,0.52+d*0.2);show(g.e,p<0.72?Math.round(inn*(1-out)):0);});}};
+</script>
+<script>
+// block-dissolve: loop 2.67 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['block-dissolve'].build(s);
+  window.setT=t=>FX['block-dissolve'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

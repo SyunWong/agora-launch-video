@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>strip-to-timeline</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['strip-to-timeline']={period:3.83,build(s){const A=[];for(let j=0;j<5;j++)for(let i=0;i<8;i++)A.push(abs(s,`left:${170+i*230}px;top:${110+j*210}px;width:44px;height:44px`,ALERT('#1F1F1F')));
+  const hi=abs(s,'left:860px;top:320px;width:56px;height:56px',ALERT(C.blue));const S_=abs(s,'left:0;top:0;width:1920px;height:1080px;transform-origin:960px 540px');
+  const B=[['Sketch',C.blue],['Sort',C.cyan],['Draft','#B3B3B3'],['Check','#5E5E5E'],['Ship',C.blue]];B.forEach(([n,c],i)=>{const b=sq(S_,360+i*244,450,232,90,c,8);label(b,20,28,n,30,700,'#000');bar(S_,360+i*244,560,200,10,'#333');bar(S_,360+i*244,584,150,10,'#262626');});
+  const vb=sq(s,1162,0,14,10,C.cyan,7);return {hi,S_,vb};},
+  set(S,t){const p=mod(t,3.83);const a=eo(seg(p,0,0.6)),c=eio(seg(p,1.6,2.2)),o=seg(p,3.2,3.7);tr(S.S_,(1-a)*-1400,0,1);S.S_.style.transform+=` scaleX(${lerp(1,0.32,c)}) scaleY(${lerp(1,0.12,c)})`;show(S.S_,1-o);
+    show(S.hi,Math.sin(Math.PI*seg(p,0.3,1.8)));const v=eo(seg(p,2.1,2.5));S.vb.style.height=v*320+'px';tr(S.vb,-170*0,540-v*320);show(S.vb,v*(1-o));}};
+</script>
+<script>
+// strip-to-timeline: loop 3.83 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['strip-to-timeline'].build(s);
+  window.setT=t=>FX4['strip-to-timeline'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

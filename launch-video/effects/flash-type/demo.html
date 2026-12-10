@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>flash-type</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 16 ---------- flash-type: a word types while the ground hard-cuts between tones each letter, then settles (ref v3 #2) */
+FX['flash-type']={period:2.67,build(s){const bg=abs(s,'inset:0');const L=letterLine(s,'launch',200,700,C.w,540);return {bg,L};},
+  set(S,t){const p=mod(t+0.33,2.67);const n=Math.floor(p/0.17)+1;const tones=[C.blue,'#1F1F1F',C.panel,'#262626',C.blue,C.panel];
+    const settled=p>=1.0;S.bg.style.background=settled?'transparent':tones[(n-1)%tones.length];
+    S.L.L.forEach((l,i)=>{show(l.e,i<n&&p<2.33?1:0);l.e.style.color=settled?C.w:(tones[(n-1)%tones.length]===C.blue?'#000':C.w);tr(l.e,l.x,S.L.cy);});}};
+</script>
+<script>
+// flash-type: loop 2.67 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['flash-type'].build(s);
+  window.setT=t=>FX['flash-type'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

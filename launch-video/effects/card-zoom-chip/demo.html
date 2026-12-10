@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>card-zoom-chip</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['card-zoom-chip']={period:4.2,build(s){const cam=abs(s,'left:0;top:0;width:1920px;height:1080px');const c=card(cam,300,300,1320,300,30);tile(c,150,'mic','left:40px;top:75px');label(c,230,80,'Support agent',72,700);label(c,230,180,'02h  ◇  □  ○',48,520,C.cyan);
+  const chip=card(cam,1100,660,520,220,26);label(chip,40,40,'Calls today',38,520,C.g2);const n=label(chip,40,100,'',80,700);return {cam,chip,n};},
+  set(S,t){const p=mod(t-0.32,4.2);const a=eio(seg(p,1.0,1.7)),b=eio(seg(p,3.4,4.1));let sx=lerp(1,1,a),ox=0,oy=0,sc=1;
+    if(p<1.0){sc=lerp(1,1.6,eo(seg(p,0,1.0)));ox=-200*seg(p,0,1.0);}else if(p<3.4){sc=lerp(1.6,2.4,a);ox=lerp(-200,-1100,a);oy=lerp(0,-720,a);}else{sc=lerp(2.4,1,b);ox=lerp(-1100,0,b);oy=lerp(-720,0,b);}
+    S.cam.style.transformOrigin='0 0';S.cam.style.transform=`translate3d(${ox}px,${oy}px,0) scale(${sc})`;S.n.textContent=(p>1.7?Math.round(lerp(10,24,eo(seg(p,1.7,2.4)))):10)+'';}};
+
+</script>
+<script>
+// card-zoom-chip: loop 4.2 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['card-zoom-chip'].build(s);
+  window.setT=t=>FX3['card-zoom-chip'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>object-to-halftone</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['object-to-halftone']={period:3.0,build(s){const im=pic(s,780,310,360,460,3,20);const D=[];
+  for(let j=0;j<19;j++)for(let i=0;i<15;i++){const x=792+i*24,y=322+j*24;const v=Math.max(0,1-Math.hypot((x-960)/150,(y-560)/210));D.push({e:sq(s,x-9,y-9,18,18,C.g1,9),v:0.25+v*0.75,j});}return {im,D};},
+  set(S,t){const p=mod(t,3.0);const fade=seg(p,0.85,1.15)*(1-seg(p,1.95,2.3));show(S.im,1-fade);
+    S.D.forEach(d=>{const a=eo(seg(p,0.85+d.j*0.012,1.15+d.j*0.012))*(1-eio(seg(p,1.9+d.j*0.012,2.2+d.j*0.012)));const w=1+0.15*Math.sin(p*6+d.j*0.5);
+      d.e.style.transform=`scale(${a*d.v*w})`;show(d.e,a>0.01?1:0);});}};
+</script>
+<script>
+// object-to-halftone: loop 3.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['object-to-halftone'].build(s);
+  window.setT=t=>FX4['object-to-halftone'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

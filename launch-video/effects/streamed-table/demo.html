@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>streamed-table</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['streamed-table']={period:6.2,build(s){const bub=card(s,900,80,860,110,24,'#141414');label(bub,30,22,'Turn this month’s support calls into a\ntwo-sprint plan, grouped by customers.',28,520,C.w,SANS,'line-height:1.35');
+  const body=abs(s,'left:180px;top:240px;width:1560px;height:800px;overflow:hidden');const inner=abs(body,'left:0;top:0;width:1560px');const L=[];
+  const add=(y,text,size,w,c,f=SANS)=>{const e=label(inner,0,y,'',size,w,c,f,'width:1500px;white-space:normal;line-height:1.4');L.push({e,text});};
+  add(0,'Grouped into 9 issues. Four reached more than fifty customers; three are quick fixes.',32,520,C.w);add(110,'Top issues',36,700,C.w);
+  [['Hold music loops','84 of 312'],['Transfer drops','61 of 312'],['Wrong language','23 of 312']].forEach(([a,b],i)=>{add(180+i*60,a,30,520,C.g1);L[L.length-1].x=0;add(180+i*60,b,30,520,C.cyan);L[L.length-1].x=900;});
+  add(400,'Sprint plan',36,700,C.w);[['Hold music','Shorten to 10 s',''],['Transfers','','Retry once'],['Language','','Detect on first turn']].forEach(([a,b,c],i)=>{add(470+i*70,a,30,520,C.g1);add(470+i*70,b,30,520,C.w);L[L.length-1].x=500;add(470+i*70,c,30,520,C.w);L[L.length-1].x=1000;});
+  L.forEach(l=>{if(l.x)l.e.style.left=l.x+'px';});return {inner,L};},
+  set(S,t){const p=mod(t,6.2);let at=0;S.L.forEach(l=>{typed(l.e,l.text,(p-at)/0.012);at+=l.text.length*0.012+0.05;});tr(S.inner,0,-eio(seg(p,2.4,3.0))*300);const o=1-seg(p,5.6,6.0);S.inner.style.opacity=o;}};
+</script>
+<script>
+// streamed-table: loop 6.2 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['streamed-table'].build(s);
+  window.setT=t=>FX3['streamed-table'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

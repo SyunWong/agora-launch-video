@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>avatar-to-wordmark</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['avatar-to-wordmark']={period:4.43,build(s){const R=rnd(4);const O=[...Array(9)].map(()=>({e:sq(s,0,0,0,0,'#1F1F1F',999),x:R()*1920,y:R()*1080,z:30+R()*110}));O.forEach(o=>{o.e.style.width=o.e.style.height=o.z+'px';});
+  const av=avatar(s,240,C.blue,'left:840px;top:420px');const lg=abs(s,'left:900px;top:487px;width:320px;height:110px',`<img src="${LOGO()}" style="width:320px;height:110px">`);return {O,av,lg};},
+  set(S,t){const p=mod(t,4.43);S.O.forEach((o,i)=>tr(o.e,o.x+Math.sin(p*0.8+i)*30,o.y+Math.cos(p*0.6+i)*24));const m=eio(seg(p,1.0,1.4));const f=1-seg(p,3.2,3.7);
+    S.av.e.style.transform=`translateX(${-200*m}px) scale(${(1-0.45*m)*(p>3.9?back(seg(p,3.9,4.25)):1)})`;show(S.av.e,p<3.7||p>3.9?(p<3.7?f:1):0);
+    S.lg.style.clipPath=`inset(0 ${(1-eo(seg(p,1.2,1.6)))*100}% 0 0)`;show(S.lg,p<3.7?f:0);S.O.forEach(o=>show(o.e,p<3.7?f:(p>3.9?1:0)));}};
+</script>
+<script>
+// avatar-to-wordmark: loop 4.43 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['avatar-to-wordmark'].build(s);
+  window.setT=t=>FX4['avatar-to-wordmark'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

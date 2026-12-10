@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>thread-options</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['thread-options']={period:6,build(s){const A=abs(s,'inset:0'),B=abs(s,'inset:0');label(A,160,470,'All in <span style="color:'+C.blue+'">thread.</span>',72,700);
+  const P=card(A,980,180,700,720,28);label(P,32,30,'Spring launch page',30,700);[0,1,2].forEach(i=>{const m=card(P,32,100+i*170,636,140,20,i==1?'#141414':'#1A1A1A');tile(m,52,ICONS[i],'left:20px;top:20px');bar(m,90,32,300,14,'#333');bar(m,90,64,420,12);bar(m,90,90,240,12);});
+  label(B,160,470,'Options <span style="color:'+C.blue+'">line up.</span>',72,700);const O=[0,1].map(i=>{const c=card(B,980+i*400,320,360,440,26);pic(c,20,20,320,220,130+i,14);label(c,24,270,'Option '+'AB'[i],30,700);bar(c,24,330,240,12);sq(c,24,370,130,44,i?'#262626':C.blue,22);return c;});return {A,B,O};},
+  set(S,t){const p=mod(t,6);const sw=eio(seg(p,2.8,3.3))*(1-eio(seg(p,5.5,5.9)));tr(S.A,0,-140*sw);show(S.A,1-sw);show(S.B,sw);S.O.forEach((o,i)=>tr(o,(1-eo(seg(p,3.0+i*0.15,3.6+i*0.15)))*900*(p<5?1:0),0));}};
+</script>
+<script>
+// thread-options: loop 6 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['thread-options'].build(s);
+  window.setT=t=>FX4['thread-options'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

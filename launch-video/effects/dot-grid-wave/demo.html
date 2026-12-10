@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>dot-grid-wave</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['dot-grid-wave']={period:4.8,build(s){const D=[];for(let j=0;j<5;j++)for(let i=0;i<9;i++){const x=600+i*90,y=360+j*90;D.push({e:sq(s,x-14,y-14,28,28,C.g3,14),d:Math.hypot(x-960,y-540)});}return {D};},
+  set(S,t){const p=mod(t,4.8);S.D.forEach(o=>{const a=seg(p,0.3+o.d*0.0018,0.45+o.d*0.0018),b=seg(p,2.9+(500-o.d)*0.0018,3.05+(500-o.d)*0.0018);const on=a*(1-b);
+    o.e.style.background=on>0.5?C.blue:C.g3;o.e.style.transform=`scale(${1+0.45*Math.sin(Math.PI*a)*(1-b)+0.3*Math.sin(Math.PI*b)})`;});}};
+</script>
+<script>
+// dot-grid-wave: loop 4.8 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['dot-grid-wave'].build(s);
+  window.setT=t=>FX4['dot-grid-wave'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

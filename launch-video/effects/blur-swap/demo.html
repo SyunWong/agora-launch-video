@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>blur-swap</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['blur-swap']={period:4.6,build(s){const A=scene(s,'Quiet sea',0);abs(A,`left:860px;top:520px;width:200px;height:400px;border-radius:100px 100px 0 0;background:#000`);const B=scene(s,'Busy mind',3);for(let i=0;i<5;i++)abs(B,`left:${560+i*150}px;top:${120+(i%2)*120}px;width:360px;height:360px;border-radius:50%;background:${[C.blue,'#14283A',C.cyan,'#1F3A55',C.blue][i]};opacity:0.9`);return {A,B};},
+  set(S,t){const p=mod(t,4.6);const sw=p>=2.2&&p<3.4;const k=sw?1-eo(seg(p,2.2,2.45)):1-eo(seg(p,3.4,3.65));show(S.A,sw?0:1);show(S.B,sw?1:0);[S.A,S.B].forEach(e=>e.style.filter=`blur(${((p>2.2&&p<2.45)||(p>3.4&&p<3.65)?k*30:0).toFixed(1)}px)`);}};
+</script>
+<script>
+// blur-swap: loop 4.6 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['blur-swap'].build(s);
+  window.setT=t=>FX3['blur-swap'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

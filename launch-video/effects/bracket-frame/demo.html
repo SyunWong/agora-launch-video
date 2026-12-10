@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>bracket-frame</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 27 ---------- bracket-frame: corner marks hug the text and resize as the words change (ref v4 #4) */
+FX['bracket-frame']={period:3.83,build(s){const P=['{ live captions }','{ on }','{ on a }','{ on a call }'];const size=60;
+  const T=P.map(x=>({e:abs(s,txt(size,520)+'left:0;top:0',x),w:tw(x,size,520)}));const corners=[0,1,2,3].map(i=>abs(s,`left:0;top:0;width:22px;height:22px;border-color:${C.w};border-style:solid;border-width:${i<2?'3px':'0'} ${i%2?'3px':'0'} ${i>=2?'3px':'0'} ${i%2?'0':'3px'}`));return {T,corners,size};},
+  set(S,t){const p=mod(t-2.67,3.83);const sch=[0,2.4,3.16,3.5];let k=0;sch.forEach((a,i)=>{if(p>=a)k=i;});
+    S.T.forEach((x,i)=>{show(x.e,i===k?eo(seg(p,sch[i],sch[i]+0.15)):0);tr(x.e,960-x.w/2,540-S.size*0.55);});
+    const prev=S.T[(k+3)%4].w,cur=S.T[k].w;const m=eio(seg(p,sch[k],sch[k]+0.35));const w=lerp(k===0?S.T[3].w:prev,cur,m)+90;const h=lerp(k===0?60:150,150,m)*(k===1?lerp(1,0.6,m):1);
+    const H=k===1?lerp(150,90,m):k===2?lerp(90,150,m):150;
+    S.corners.forEach((c,i)=>{const x=960+(i%2?w/2-22:-w/2),y=540+(i<2?-H/2:H/2-22);tr(c,x,y);});}};
+</script>
+<script>
+// bracket-frame: loop 3.83 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['bracket-frame'].build(s);
+  window.setT=t=>FX['bracket-frame'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>drift-in</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 20 ---------- drift-in: a line slides in from the left with motion blur and keeps drifting (ref v3 #6; ripple background dropped) */
+FX['drift-in']={period:2.17,build(s){return {L:letterLine(s,'Real-time voice',110,700,C.w,540)};},
+  set(S,t){const p=mod(t,2.17);const k=eo(seg(p,0.05,0.8));const dx=lerp(-1500,0,k)-p*60;S.L.L.forEach((l,i)=>{const o=seg(p,0.05+i*0.02,0.3+i*0.02)*(p<1.95?1:0);show(l.e,o);l.e.style.filter=`blur(${((1-k)*8).toFixed(1)}px)`;tr(l.e,l.x+dx+(1-k)*i*-40,S.L.cy);});}};
+</script>
+<script>
+// drift-in: loop 2.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['drift-in'].build(s);
+  window.setT=t=>FX['drift-in'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

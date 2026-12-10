@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>push-slide</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['push-slide']={period:2.4,build(s){const A=sq(s,0,0,1920,1080,C.blue,0,'display:flex;align-items:center;justify-content:center');tile(A,300,'mic');A.firstChild.style.position='static';const B=sq(s,0,0,1920,1080,'#0F0F0F',0,'display:flex;align-items:center;justify-content:center');B.innerHTML=`<div style="width:240px;height:240px;border-radius:120px;background:${C.cyan}"></div>`;return {A,B};},
+  set(S,t){const p=mod(t,2.4);const a=eio(seg(p,0,0.3)),b=eio(seg(p,1.2,1.5));const x=p<1.2?lerp(0,-1920,a):lerp(-1920,-3840,b);tr(S.A,p<1.2?x:x+3840,0);tr(S.B,x+1920,0);}};
+</script>
+<script>
+// push-slide: loop 2.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['push-slide'].build(s);
+  window.setT=t=>FX3['push-slide'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

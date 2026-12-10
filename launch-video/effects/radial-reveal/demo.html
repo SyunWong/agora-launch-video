@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>radial-reveal</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['radial-reveal']={period:3.25,build(s){const N=[];const R=rnd(6);for(let i=0;i<40;i++){const a=R()*6.28,d=160+R()*700;const x=960+Math.cos(a)*d*1.2,y=540+Math.sin(a)*d*0.62;N.push({e:abs(s,`left:${x}px;top:${y}px;width:34px;height:34px`,ALERT(PAL[i%5])),d});}
+  const c=abs(s,`left:910px;top:490px;width:100px;height:100px;border-radius:50px;background:${C.blue};border:6px solid #6FC3FE;box-sizing:border-box`);return {N,c};},
+  set(S,t){const p=mod(t-0.02,3.25);const r=eo(seg(p,0.8,1.5))*1000;S.N.forEach(o=>{const a=o.d<r?1:0;show(o.e,a*(1-seg(p,2.8,3.0)));o.e.style.transform=`scale(${o.d<r?back(seg(r,o.d,o.d+140)):0})`;});
+    const m=p>2.9?eio(seg(p,2.9,3.25)):0;tr(S.c,lerp(0,-400,m),0,1+0.3*Math.sin(Math.PI*seg(p,2.95,3.25)));}};
+</script>
+<script>
+// radial-reveal: loop 3.25 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['radial-reveal'].build(s);
+  window.setT=t=>FX3['radial-reveal'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

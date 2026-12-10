@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>phone-in-scene</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['phone-in-scene']={period:5.8,build(s){const G=abs(s,'left:0;top:0;width:1920px;height:1080px;transform-origin:1240px 520px');pic(G,0,0,1920,1080,90,0);
+  label(G,140,640,'Birthdays,\nnever missed.',72,700,C.w,SANS,'line-height:1.1');const ph=phone(G,380,780);ph.f.style.left='1050px';ph.f.style.top='160px';ph.f.style.transform='rotate(-8deg)';
+  const ch=abs(s,'left:0;top:0;width:1920px;height:1080px;background:'+C.panel);const b1=card(ch,980,260,700,120,30,'#1A1A1A');label(b1,30,42,'Can you send Mia a note on Friday?',30,520);
+  const b2=card(ch,240,440,760,120,30,C.blue,'border:none');label(b2,30,42,'Sure, a reminder is set for Friday 9:00.',30,520,'#000');return {G,ch};},
+  set(S,t){const p=mod(t,5.8);const z=ei(seg(p,1.6,2.3)),zb=eo(seg(p,4.0,4.6));S.G.style.transform=`scale(${1+(p<4?z:1-zb)*3.5}) translateX(${Math.sin(p*0.8)*6}px)`;
+    show(S.ch,p>2.25&&p<4.05?1:0);}};
+</script>
+<script>
+// phone-in-scene: loop 5.8 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['phone-in-scene'].build(s);
+  window.setT=t=>FX4['phone-in-scene'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

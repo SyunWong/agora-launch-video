@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>screen-carousel</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['screen-carousel']={period:3.28,build(s){const P=phone(s,560,1060);tr(P.f,680,10);const V=abs(P.sc,'left:0;top:0;width:1620px;height:100%');[0,1,2].forEach(i=>{const sc=abs(V,`left:${i*540}px;top:0;width:540px;height:100%`);label(sc,40,110,['Top up','Support line','Overview'][i],34,700);
+  if(i===0)label(sc,0,280,'$0',100,700,C.w,SANS,'width:540px;text-align:center');if(i===1)svgBox(sc,'position:absolute;left:40px;top:260px',460,280,`<polyline fill="none" stroke="${C.blue}" stroke-width="5" points="0,240 60,200 120,220 180,140 240,170 300,90 360,120 420,40 460,60"/>`);
+  if(i===2){for(let k=0;k<5;k++)bar(sc,40,240+k*70,380-k*40,16,'#333');abs(sc,`left:40px;top:760px;width:220px;height:80px;border-radius:40px;background:${C.blue}`);abs(sc,`left:280px;top:760px;width:220px;height:80px;border-radius:40px;background:#262626`);}});return {V};},
+  set(S,t){const p=mod(t-2.1,3.28);const a=eio(seg(p,0,0.5)),b=eio(seg(p,1.1,1.6)),c=eio(seg(p,2.2,2.7));const x=lerp(0,540,a)+lerp(0,540,b)-lerp(0,1080,c);tr(S.V,-x,0);}};
+</script>
+<script>
+// screen-carousel: loop 3.28 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['screen-carousel'].build(s);
+  window.setT=t=>FX3['screen-carousel'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

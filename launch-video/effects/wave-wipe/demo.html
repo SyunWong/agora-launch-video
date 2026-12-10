@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>wave-wipe</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['wave-wipe']={period:3.83,build(s){const A=scene(s,'Finding a place to start',0);const B=abs(s,'inset:0');sq(B,0,0,1920,1080,'#000');const t_=label(B,0,480,'{ on }',72,700,C.w,SANS,'width:1920px;text-align:center');return {A,B};},
+  set(S,t){const p=mod(t-0.47,3.83);const k=eio(seg(p,1.9,2.5));const back_=eio(seg(p,3.45,3.83));const pts=[];for(let i=0;i<=20;i++){const x=i*5;const y=lerp(-30,130,k)-Math.sin(i/20*Math.PI)*35*k;pts.push(`${x}% ${lerp(y,-40,back_)}%`);}
+    S.A.style.clipPath=`polygon(${pts.join(',')},100% 100%,0 100%)`;}};
+</script>
+<script>
+// wave-wipe: loop 3.83 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['wave-wipe'].build(s);
+  window.setT=t=>FX3['wave-wipe'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

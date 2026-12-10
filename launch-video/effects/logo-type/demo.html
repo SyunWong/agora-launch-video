@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>logo-type</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 26 ---------- logo-type: the logo is revealed in steps like typing, white, then settles to Agora blue (ref v4 #3; glow dropped) */
+FX['logo-type']={period:2.67,build(s){const box=abs(s,'left:660px;top:437px;width:600px;height:206px;');const w=el('img','position:absolute;left:0;top:0;width:600px;filter:brightness(0) invert(1)',box);w.src='../../templates/recipes-v21/agora_logo.png';
+  const b=el('img','position:absolute;left:0;top:0;width:600px',box);b.src='../../templates/recipes-v21/agora_logo.png';return {box,w,b};},
+  set(S,t){const p=mod(t-0.17,2.67);const n=Math.min(5,Math.floor(p/0.165)+1);const cut=[0,22,42,62,80,100][n];
+    const on=p<2.5;show(S.box,on?1:0);[S.w,S.b].forEach(e=>e.style.clipPath=`inset(0 ${100-cut}% 0 0)`);const c=seg(p,0.85,1.05);show(S.b,c);show(S.w,1-c);}};
+</script>
+<script>
+// logo-type: loop 2.67 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['logo-type'].build(s);
+  window.setT=t=>FX['logo-type'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

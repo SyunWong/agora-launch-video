@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>shapes-rhythm</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['shapes-rhythm']={period:3.8,build(s){label(s,0,330,'Seven shapes, <span style="color:'+C.blue+'">one steady rhythm</span>',52,700,C.w,SANS,'width:1920px;text-align:center');
+  const F=[[C.blue,'50%'],[C.cyan,'22%'],['#B3B3B3','50% 50% 50% 10%'],[C.blue,'30%'],['#5E5E5E','50% 50% 20% 20%'],[C.cyan,'50%'],['#8F8F8F','28%']];
+  const K=F.map(([c,r],i)=>sq(s,520+i*130,560,100,100,c,0,`border-radius:${r};`+(i==3?'transform-origin:50% 50%':'')));return {K};},
+  set(S,t){const p=mod(t,3.8);S.K.forEach((e,i)=>{const h=Math.max(0,Math.sin(Math.PI*seg(p,0.3+i*0.12,0.65+i*0.12)));const drop=(i===1||i===4)?ei(seg(p,2.2,2.5))*(1-back(seg(p,2.8,3.2))):0;
+    tr(e,0,-80*h+drop*600,1+0.08*h,i==3?' rotate(45deg)':'');show(e,1-drop*0.8);});}};
+</script>
+<script>
+// shapes-rhythm: loop 3.8 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['shapes-rhythm'].build(s);
+  window.setT=t=>FX4['shapes-rhythm'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

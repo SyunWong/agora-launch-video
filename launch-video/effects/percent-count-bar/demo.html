@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>percent-count-bar</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* percent-count-bar: a percentage counts up fast then slows, with its bar; holds, empties, restarts (v8 #7) */
+FX2['percent-count-bar']={period:2.33,build(s){const N=label(s,0,380,'',220,700,C.w,SANS,'width:1920px;text-align:center');bar(s,660,700,600,16,'#262626');const B=bar(s,660,700,0,16,C.blue);return {N,B};},
+  set(S,t){const p=mod(t-2.0,2.33);const v=Math.round(98*eo(seg(p,0,1.17)));S.N.textContent=v+'%';S.B.style.width=(600*v/100)+'px';S.B.style.opacity=1-seg(p,2.0,2.3);}};
+</script>
+<script>
+// percent-count-bar: loop 2.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['percent-count-bar'].build(s);
+  window.setT=t=>FX['percent-count-bar'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

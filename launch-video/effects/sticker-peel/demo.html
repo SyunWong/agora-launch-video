@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>sticker-peel</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 13 ---------- sticker-peel: a chip lands while its backing peels off to the right (ref v2 #8) */
+FX['sticker-peel']={period:1.62,build(s){const cw=300,ch=150;const chip=abs(s,`left:${960-cw/2}px;top:${540-ch/2}px;width:${cw}px;height:${ch}px;border-radius:36px;background:${C.panel};border:2px solid ${C.blue};box-sizing:border-box;display:flex;align-items:center;justify-content:center;`+txt(84,700,C.blue),'Live');
+  const peel=abs(s,`left:0;top:0;width:${cw}px;height:${ch}px;border-radius:36px 36px 36px 36px;background:#D9D9D9;transform-origin:100% 50%`);
+  const L=abs(s,txt(84,520,C.g2)+'left:0;top:0','Voice'),R=abs(s,txt(84,520,C.g2)+'left:0;top:0','Video');return {chip,peel,L,R,cw,ch};},
+  set(S,t){const p=mod(t-0.40,1.62);const on=p<1.25;const k=eo(seg(p,0,0.55));const sc=lerp(0.55,1,eo(seg(p,0,0.3)));
+    show(S.chip,on?1:0);S.chip.style.transform=`scale(${sc}) rotate(${lerp(-8,0,k)}deg)`;
+    const w=1-eo(seg(p,0.05,0.55));show(S.peel,on&&w>0.01?1:0);S.peel.style.width=(S.cw*w)+'px';S.peel.style.transform=`translate3d(${960-S.cw/2+S.cw*(1-w)*sc}px,${540-S.ch/2}px,0) skewY(${-10*w}deg) scale(${sc})`;
+    const n=eo(seg(p,0.25,0.6));show(S.L,on?n:0);show(S.R,on?n:0);tr(S.L,960-S.cw/2-60-tw('Voice',84,520)-lerp(80,0,n),540-46);tr(S.R,960+S.cw/2+60+lerp(80,0,n),540-46);}};
+</script>
+<script>
+// sticker-peel: loop 1.62 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['sticker-peel'].build(s);
+  window.setT=t=>FX['sticker-peel'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

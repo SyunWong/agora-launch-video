@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>title-list-cascade</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['title-list-cascade']={period:3.17,build(s){const T=label(s,0,0,'Planning a call flow',80,700);const I=[['Greeting','mic',C.blue],['Intent','chat',C.cyan],['Booking','phone',C.blue],['Hand-off','bolt',C.cyan]].map(([x,g,c],i)=>{const r=abs(s,`left:600px;top:${360+i*120}px`);abs(r,'left:0;top:6px',glyph(g,48,c,2));label(r,80,10,x,44,700,c);label(r,420,14,'— a quick check-in',36,520,C.g2);return r;});
+  const pk=label(s,600,860,'Wrap-up',36,520,C.g2);return {T,I,pk};},
+  set(S,t){const p=mod(t-0.6,3.17);const up=eio(seg(p,0,0.4))*(1-eio(seg(p,2.5,2.9)));tr(S.T,lerp(960-tw('Planning a call flow',80)/2,600,up),lerp(500,230,up));
+    S.I.forEach((r,i)=>{const a=eo(seg(p,0.35+i*0.22,0.6+i*0.22))*(1-seg(p,2.3-i*0.1,2.45-i*0.1));show(r,a);tr(r,0,(1-a)*-30);});const k=seg(p,0.35,1.3);show(S.pk,up>0.5?1:0);tr(S.pk,0,lerp(-360,120,eo(k))*0+(1-k)*-360+(k)*0);}};
+</script>
+<script>
+// title-list-cascade: loop 3.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['title-list-cascade'].build(s);
+  window.setT=t=>FX3['title-list-cascade'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

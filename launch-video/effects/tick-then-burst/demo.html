@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>tick-then-burst</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['tick-then-burst']={period:4.2,build(s){const H=label(s,140,420,'Every call.<br><span style="color:'+C.blue+'">Every time.</span>',88,700,C.w,SANS,'line-height:1.15');const H2=label(s,140,420,'Start with one.<br><span style="color:'+C.blue+'">Branch out.</span>',88,700,C.w,SANS,'line-height:1.15');
+  const av=abs(s,`left:1270px;top:150px;width:120px;height:120px;border-radius:60px;background:${C.blue}`);const T=['Answered billing question','Booked Friday 9:30','Sent follow-up email','Logged call notes'].map((x,i)=>{const c=card(s,1080,320+i*130,620,104,22);label(c,30,34,x,30,520);abs(c,'left:550px;top:32px',glyph('check',40,C.cyan,3));return c;});
+  const R=rnd(8);const burst=[];for(let i=0;i<22;i++){const a=i/22*6.28,d=220+R()*200;burst.push({e:tile(s,70,['mic','chat','phone','wave','bolt','cam'][i%6],'left:0;top:0'),x:1330+Math.cos(a)*d,y:540+Math.sin(a)*d*0.85});}const flash=sq(s,0,0,1920,1080,'#000');return {H,H2,av,T,burst,flash};},
+  set(S,t){const p=mod(t,4.2);const A=p<3.4;show(S.H,A?eo(seg(p,0,0.3)):0);show(S.H2,!A?1:0);tr(S.av,0,A?0:390);
+    S.T.forEach((c,i)=>{const a=eo(seg(p,0.25+i*0.2,0.5+i*0.2));show(c,A?a:0);tr(c,0,(1-a)*30);});show(S.flash,p>3.35&&p<3.6?1:0);
+    S.burst.forEach((b,i)=>{const k=eo(seg(p,3.6,4.0));show(b.e,!A?1:0);tr(b.e,lerp(1295,b.x-35,k),lerp(505,b.y-35,k),lerp(0.3,1,k));});}};
+
+</script>
+<script>
+// tick-then-burst: loop 4.2 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['tick-then-burst'].build(s);
+  window.setT=t=>FX3['tick-then-burst'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

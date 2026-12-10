@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>words-then-zoom</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 8 ---------- words-then-zoom: words fade in small, then the line punches in (ref v1 #8, v2 #2) */
+FX['words-then-zoom']={period:2.0,build(s){const L=wordLine(s,['time','to','ship',{t:'it',c:C.blue}],64,520,540);L.place(0);const box=abs(s,'left:0;top:0;width:1920px;height:1080px;transform-origin:960px 540px');L.items.forEach(it=>box.appendChild(it.e));return {L,box};},
+  set(S,t){const p=mod(t-1.5,2.0);const L=S.L;L.items.forEach((it,i)=>{const a=eo(seg(p,i*0.17,i*0.17+0.3));show(it.e,p<1.5?a:0);tr(it.e,it.x,L.cy-L.size*0.55);});
+    const z=eo(seg(p,0.62,0.78));S.box.style.transform=`scale(${lerp(1,1.75,z)})`;}};
+</script>
+<script>
+// words-then-zoom: loop 2.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['words-then-zoom'].build(s);
+  window.setT=t=>FX['words-then-zoom'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

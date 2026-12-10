@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>card-expand-type</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['card-expand-type']={period:4.7,build(s){const A=card(s,300,300,620,420,26,C.panel,'transform-origin:0 0');label(A,40,40,'Rain comes back to\nthe valley in April.',36,700,C.w,SANS,'line-height:1.2');pic(A,40,170,540,210,120,14);
+  const B=card(s,1000,300,620,420,26,'#0A0A0A');label(B,40,40,'Bring a coat.\nThe hills get cold early.',36,700,C.w,SANS,'line-height:1.2');
+  const T=label(s,140,480,'',110,700);return {A,B,T};},
+  set(S,t){const p=mod(t,4.7);const e=eio(seg(p,1.0,1.5))*(1-eio(seg(p,3.6,4.1)));S.A.style.transform=`translate(${-300*e}px,${-300*e}px) scale(${lerp(1,1920/620,e)},${lerp(1,1080/420,e)})`;
+    [...S.A.children].forEach(c=>show(c,1-seg(e,0,0.3)));show(S.B,1-e);typed(S.T,'Rain comes back',(p-1.6)*20);show(S.T,p>1.6&&p<3.5?1:0);}};
+</script>
+<script>
+// card-expand-type: loop 4.7 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['card-expand-type'].build(s);
+  window.setT=t=>FX4['card-expand-type'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

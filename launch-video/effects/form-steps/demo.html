@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>form-steps</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* form-steps: an arrow button pops, then question cards cut by in sequence, each answered by the cursor (v7 #1) */
+FX2['form-steps']={period:6.0,build(s){const arrow=abs(s,`left:890px;top:470px;width:140px;height:140px;border-radius:36px;background:${C.blue};display:flex;align-items:center;justify-content:center`,'<svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>');
+  const Q=[['Which voice?',['Warm','Bright','Calm','Deep']],['What should it handle?',['Bookings','Billing','FAQs','Hand-off']],['Response speed',null],['Languages',['English','中文','Español','日本語']]].map(([q,opts],k)=>{const g=abs(s,'inset:0');label(g,0,300,q,56,700,C.w,SANS,'width:1920px;text-align:center');
+    const items=[];if(opts)opts.forEach((o,i)=>{const c=card(g,560+(i%2)*420,420+Math.floor(i/2)*130,380,100,24);label(c,36,30,o,32,520);items.push(c);});else{items.push(bar(g,560,500,800,10,'#262626'));items.push(bar(g,560,500,0,10,C.blue));items.push(abs(g,`left:0;top:480px;width:50px;height:50px;border-radius:25px;background:#fff`));}
+    return {g,items};});const cur=cursorEl(s);return {arrow,Q,cur};},
+  set(S,t){const p=mod(t,6.0);// arrow 0-1.4; q1 1.5-2.95; q2 3.0-3.8; q3 3.83-4.95; q4 5.0-5.95
+    const a=back(seg(p,0,0.2));show(S.arrow,p<1.45?1:0);S.arrow.style.transform=`scale(${lerp(0.3,1,a)})`;const sch=[[1.5,2.95,2.67,0],[3.0,3.8,3.5,1],[3.83,4.95,4.2,-1],[5.0,5.95,5.6,2]];
+    S.Q.forEach((q,k)=>{const [a0,b0,pick,idx]=sch[k];const on=p>=a0&&p<b0;show(q.g,on?1:0);if(!on)return;const enter=eo(seg(p,a0,a0+0.2));tr(q.g,(1-enter)*120,0);
+      if(idx>=0)q.items.forEach((c,i)=>{const sel=i===idx&&p>=pick;c.style.background=sel?C.blue:C.panel;c.firstChild.style.color=sel?'#000':C.w;});else{const v=eio(seg(p,a0+0.2,pick+0.3));q.items[1].style.width=(800*lerp(0.2,0.75,v))+'px';tr(q.items[2],560+800*lerp(0.2,0.75,v)-25,0);}});
+    const tg=[[0,1000,560],[1.3,1000,560],[1.5,1150,880],[2.6,750,480],[3.0,750,480],[3.4,1170,620],[3.83,780,520],[4.3,1180,520],[5.0,1150,800],[5.5,1210,480],[6.0,1000,560]];const [cx,cy]=path(p,tg);tr(S.cur,cx,cy);}};
+</script>
+<script>
+// form-steps: loop 6.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['form-steps'].build(s);
+  window.setT=t=>FX['form-steps'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>avatar-to-qr</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['avatar-to-qr']={period:4.2,build(s){const R=rnd(8);const av=avatar(s,240,C.blue,'left:840px;top:420px');const cd=sq(s,780,360,360,360,C.blue,40);
+  for(let j=0;j<8;j++)for(let i=0;i<8;i++)if(R()>0.45)sq(cd,40+i*36,40+j*36,30,30,'#000',4);
+  const P=[...Array(90)].map((_,i)=>({e:sq(s,0,0,26,26,i%4?C.blue:C.cyan,4),a:i/90*6.283+R()*0.2,r:300+R()*140,ix:780+(i%9)*40,iy:360+Math.floor(i/9)*36}));return {av,cd,P};},
+  set(S,t){const p=mod(t,4.2);const m=eo(seg(p,0.6,1.0)),bu=eo(seg(p,1.6,2.1)),cv=eio(seg(p,2.9,3.4));
+    show(S.av.e,p<0.7||p>3.35?1:0);S.av.e.style.transform=`scale(${p>3.35?back(seg(p,3.35,3.7)):1-m*0.3})`;show(S.cd,p>0.6&&p<1.65?1:0);S.cd.style.transform=`scale(${lerp(0.6,1,m)})`;
+    S.P.forEach(q=>{const a=q.a+p*0.6;const x=lerp(lerp(q.ix,960+Math.cos(a)*q.r,bu),960,cv),y=lerp(lerp(q.iy,540+Math.sin(a)*q.r*0.8,bu),540,cv);tr(q.e,x-13,y-13,1-cv*0.6);show(q.e,p>1.6&&p<3.4?1:0);});}};
+</script>
+<script>
+// avatar-to-qr: loop 4.2 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['avatar-to-qr'].build(s);
+  window.setT=t=>FX4['avatar-to-qr'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>blur-crossfade</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 11 ---------- blur-crossfade: phrases swap with a left-to-right blur wipe per character (ref v2 #6) */
+FX['blur-crossfade']={period:4.5,build(s){return {P:['hear every word','answer in real time','one SDK, every platform'].map(w=>letterLine(s,w,72,520,C.w,540))};},
+  set(S,t){const p=mod(t,4.5);const sch=[[-0.1,0.67],[0.85,1.85],[3.0,3.95]];
+    S.P.forEach((P,k)=>{let [a,b]=sch[k];P.L.forEach((l,i)=>{const d=i*0.012;let o,bl;
+      const inn=Math.max(eo(seg(p,a+d,a+d+0.28)),eo(seg(p-4.5,a+d,a+d+0.28))),out=Math.max(seg(p,b+d,b+d+0.25),k===0?0:0);
+      let pin=inn,pout=seg(p,b+d,b+d+0.25);if(k===0&&p>3.9){pin=eo(seg(p,4.05+d,4.05+d+0.28));pout=0;}
+      o=pin*(1-pout);bl=(1-pin)*14+pout*14;show(l.e,o);l.e.style.filter=`blur(${bl.toFixed(1)}px)`;tr(l.e,l.x+(1-pin)*-10+pout*10,P.cy);});});}};
+</script>
+<script>
+// blur-crossfade: loop 4.5 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['blur-crossfade'].build(s);
+  window.setT=t=>FX['blur-crossfade'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

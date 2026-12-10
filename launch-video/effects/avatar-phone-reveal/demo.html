@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>avatar-phone-reveal</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['avatar-phone-reveal']={period:5.9,build(s){const A=abs(s,'inset:0');const av=avatar(A,180,C.blue,'left:870px;top:400px');const nm=label(A,0,610,'Little Basil',40,700,C.w,SANS,'width:1920px;text-align:center');
+  const sb=label(A,0,664,'Plant care helper · online',24,520,C.g3,SANS,'width:1920px;text-align:center');const ph=phone(s,380,760);ph.f.style.left='1080px';ph.f.style.top='160px';
+  const b=card(ph.sc,24,170,300,90,22,'#1A1A1A');label(b,20,30,'Water the basil today?',22,520);const b2=card(ph.sc,40,290,300,90,22,C.blue,'border:none');label(b2,20,30,'Yes, a small cup.',22,520,'#000');return {A,nm,sb,ph,av};},
+  set(S,t){const p=mod(t,5.9);const l=eo(seg(p,0.8,1.3))*(1-seg(p,5.1,5.5));show(S.nm,l);show(S.sb,l);const sl=eio(seg(p,1.6,2.2))*(1-eio(seg(p,4.4,5.0)));tr(S.A,-300*sl,0);
+    tr(S.ph.f,(1-sl)*900,0);show(S.ph.f,sl>0.01?1:0);blink(S.av,Math.sin(Math.PI*seg(p,3.0,3.15)));}};
+</script>
+<script>
+// avatar-phone-reveal: loop 5.9 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['avatar-phone-reveal'].build(s);
+  window.setT=t=>FX4['avatar-phone-reveal'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

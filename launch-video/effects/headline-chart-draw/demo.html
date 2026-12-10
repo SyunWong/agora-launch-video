@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>headline-chart-draw</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['headline-chart-draw']={period:3.05,build(s){const H=wordLine(s,['Ship',{t:'faster',c:C.blue},'every',{t:'week',c:C.blue}],72,700,180);
+  const cam=abs(s,'left:0;top:0;width:1920px;height:1080px;transform-origin:960px 620px');const pan=card(cam,260,300,1400,620,36);label(pan,40,36,'● Calls handled   ● Last month',24,520,C.g2);
+  const pts=[];for(let i=0;i<=40;i++)pts.push(`${i*33},${470-i*8-Math.sin(i*0.7)*14}`);const sv=svgBox(pan,'position:absolute;left:40px;top:60px',1320,520,`<polyline points="0,470 1320,170" stroke="#3A3A3A" stroke-width="3" fill="none"/><polyline points="${pts.join(' ')}" stroke="${C.blue}" stroke-width="6" fill="none" pathLength="1" stroke-dasharray="1 1"/><circle r="12" fill="${C.cyan}"/>`);
+  return {H,cam,ln:sv.children[1],dot:sv.children[2],pts};},
+  set(S,t){const p=mod(t-0.38,3.05);const z=eio(seg(p,0,0.3))*(1-eio(seg(p,1.7,2.1)));S.cam.style.transform=`scale(${lerp(1,1.5,z)}) translate3d(0,${-z*120}px,0)`;
+    const d=eio(seg(p,0.25,1.6));S.ln.setAttribute('stroke-dashoffset',1-d);const i=Math.min(40,Math.floor(d*40));const [x,y]=S.pts[i].split(',');S.dot.setAttribute('cx',x);S.dot.setAttribute('cy',y);S.dot.style.opacity=p>0.25&&p<1.7?1:0;
+    const hq=p-1.8;if(hq>=0)gatherPhrase(S.H,hq,1.25,{step:0.12});else S.H.items.forEach(it=>show(it.e,p<0.1?1:0));}};
+</script>
+<script>
+// headline-chart-draw: loop 3.05 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['headline-chart-draw'].build(s);
+  window.setT=t=>FX3['headline-chart-draw'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>progress-pill</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['progress-pill']={period:3.48,build(s){const row=abs(s,'left:0;top:500px;width:4000px;height:100px');for(let i=0;i<12;i++){const c=card(row,i*320,0,300,100,18,'#262626');label(c,30,30,i%2?'Book':'Waiting…',34,400,C.g1,MONO);}
+  const sp=abs(s,'left:0;top:0',`<svg width="120" height="120" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${C.blue}"/><path d="M32 14a18 18 0 1 1-18 18" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`);
+  const tr_=bar(s,860,380,260,26,'#262626');const fl=bar(s,860,380,0,26,C.cyan);const coin=abs(s,`left:0;top:370px;width:46px;height:46px;border-radius:23px;background:#fff;`+txt(28,700,'#000')+'display:flex;align-items:center;justify-content:center','$');return {row,sp,tr_,fl,coin};},
+  set(S,t){const p=mod(t,3.48);tr(S.row,-(p*500)%640-100,0);S.sp.firstChild.style.transform=`rotate(${p*500}deg)`;tr(S.sp,900,490);const f=p<1.5?1-eio(seg(p,0.5,1.4)):eio(seg(p,2.2,3.0));
+    S.fl.style.width=(260*f)+'px';tr(S.coin,860+260*f-23,0);const on=p<1.9||p>2.1;[S.row,S.sp,S.tr_,S.fl,S.coin].forEach(e=>show(e,on?1:0));}};
+</script>
+<script>
+// progress-pill: loop 3.48 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['progress-pill'].build(s);
+  window.setT=t=>FX3['progress-pill'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

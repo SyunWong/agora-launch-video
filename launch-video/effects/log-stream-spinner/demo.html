@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>log-stream-spinner</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['log-stream-spinner']={period:4.73,build(s){const rows=[];for(let r=0;r<3;r++){const row=abs(s,`left:0;top:${300+r*190}px;width:4000px;height:110px`);for(let i=0;i<14;i++){const c=card(row,i*300,0,280,110,18,'#262626');label(c,30,34,i%2?'Send':'Waiting…',34,400,C.g1,MONO);}rows.push(row);}
+  const sp=abs(s,'left:0;top:0',`<svg width="130" height="130" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${C.blue}"/><path d="M32 14a18 18 0 1 1-18 18" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`);
+  const L=['$ agora agent run sync','> region: us-west','✓ index      9ms','✓ transcripts 27ms','✓ summaries  14ms','copy | calls/','[copy] part 1/4 ok','[copy] part 2/4 ok','[copy] part 3/4 slow','[disk] retry in 5s','ABORT  quota hit','Copied 4 of 5','returned 2'].map((x,i)=>label(s,820,0,x,30,400,i===10?'#000':C.g1,MONO,i===10?`background:${C.cyan};padding:0 8px`:''));return {rows,sp,L};},
+  set(S,t){const p=mod(t-1.32,4.73);const on=p<1.0;S.rows.forEach((r,i)=>{show(r,on?1:0);tr(r,-(p*900+i*170)%600-200,lerp(0,(1-i)*-200,eio(seg(p,0.6,1.0))));});
+    show(S.sp,p>=0.7&&p<3.5?1:0);S.sp.firstChild.style.transform=`rotate(${p*400}deg)`;tr(S.sp,lerp(960,640,eio(seg(p,0.8,1.2)))-65,475);
+    const sc=eio(seg(p,1.1,3.2))*520;S.L.forEach((l,i)=>{const y=520+i*52-sc;show(l,p>1.0&&p<3.6&&y>80&&y<980?1-seg(p,3.4,3.6):0);tr(l,0,y);});}};
+</script>
+<script>
+// log-stream-spinner: loop 4.73 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['log-stream-spinner'].build(s);
+  window.setT=t=>FX3['log-stream-spinner'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

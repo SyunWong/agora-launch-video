@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>window-rise-fill</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* window-rise-fill: an app window rises small from below, grows to fill, then a slow push-in (v5 #1) */
+FX2['window-rise-fill']={period:2.83,build(s){const W=appWindow(s);const cur=cursorEl(W.win);return {W,cur};},
+  set(S,t){const p=mod(t-1.67,2.83);const rise=eo(seg(p,0.33,0.8)),grow=eio(seg(p,0.8,1.2));const push=lerp(1,1.06,seg(p,1.2,2.83));
+    const sc=lerp(0.5,0.98,grow)*push;show(S.W.win,p>=0.33?1:0);S.W.win.style.transformOrigin='50% 50%';tr(S.W.win,160,90+lerp(700,0,rise),sc);
+    const [cx,cy]=path(p,[[1.2,900,700],[2.0,260,250],[2.83,240,300]]);tr(S.cur,cx,cy);}};
+</script>
+<script>
+// window-rise-fill: loop 2.83 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['window-rise-fill'].build(s);
+  window.setT=t=>FX['window-rise-fill'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

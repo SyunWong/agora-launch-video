@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>glint-sweep</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 4 ---------- glint-sweep: a fast solid accent band crosses one word (ref v1 #4) */
+FX['glint-sweep']={period:2.4,build(s){const W='voice',sz=200,w=tw(W,sz);const base=abs(s,txt(sz,700,C.w)+'left:0;top:0',W);const g=abs(s,txt(sz,700,C.cyan)+'left:0;top:0',W);return {base,g,w,sz};},
+  set(S,t){const p=mod(t-1.72,2.4);const x=960-S.w/2,y=540-S.sz*0.55;tr(S.base,x,y);tr(S.g,x,y);
+    const k=seg(p,0,0.13);if(k<=0||k>=1){show(S.g,0);return;}show(S.g,1);const c=lerp(-25,125,k);S.g.style.clipPath=`inset(0 ${100-Math.min(100,c+25)}% 0 ${Math.max(0,c)}%)`;}};
+</script>
+<script>
+// glint-sweep: loop 2.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['glint-sweep'].build(s);
+  window.setT=t=>FX['glint-sweep'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

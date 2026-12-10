@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>card-fly-to-slot</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* card-fly-to-slot: a card lifts from a wallet icon and flies in an arc into the payment row; a confirmation chip pops (v7 #8) */
+FX2['card-fly-to-slot']={period:4.17,build(s){const H=label(s,180,500,'Small errands, <span style="color:'+C.w+'">settled</span><br><span style="color:'+C.blue+'">Receipts land here.</span>',56,700,C.w,SANS,'line-height:1.3');
+  const W=tile(s,150,'bolt','left:200px;top:300px');const A=card(s,1100,160,620,760,30);label(A,40,40,'Approve payment?',36,700);bar(A,40,110,420,14,'#333');label(A,40,180,'Order total',28,520,C.g2);label(A,460,180,'$27.50',28,700);
+  const slot=card(A,40,260,540,100,20,'#141414');const sl=label(slot,30,32,'Saved card ···· 0418',26,520,C.g1);const ok=abs(A,`left:40px;top:640px;width:540px;height:80px;border-radius:40px;background:#fff;display:flex;align-items:center;justify-content:center;`+txt(30,700,'#000'),'Approve');
+  const chip=abs(A,`left:40px;top:560px;padding:12px 24px;border-radius:30px;background:${C.cyan};display:flex;gap:8px;align-items:center;`+txt(26,700,'#000'),glyph('check',26,'#000',3)+'Booked');
+  const fly=abs(s,`left:0;top:0;width:200px;height:126px;border-radius:16px;background:${C.blue};transform-origin:50% 50%`);return {H,W,A,sl,ok,chip,fly};},
+  set(S,t){const p=mod(t-1.17,4.17);// 0 blur-in, 2.0 fly, 2.67 chip, 4.0 cut
+    const inA=eo(seg(p,0.15,0.5));[S.H,S.W,S.A].forEach(e=>{show(e,p<4.0?inA:0);e.style.filter=`blur(${(1-inA)*10}px)`;});
+    const f=eio(seg(p,2.0,2.5));show(S.fly,p>=2.0&&p<2.55?1:0);const x=lerp(180,1160,f),y=lerp(300,440,f)-Math.sin(Math.PI*f)*260;S.fly.style.transform=`translate3d(${x}px,${y}px,0) rotate(${lerp(-12,0,f)}deg) scale(${lerp(1,0.6,f)})`;
+    const done=p>=2.55;S.sl.textContent=done?'Single-use card ···· 3052':'Saved card ···· 0418';S.sl.style.color=done?C.cyan:C.g1;S.ok.innerHTML=done?'✓ Approved':'Approve';S.ok.style.background=done?C.w:'#fff';
+    const c=back(seg(p,2.67,2.9));show(S.chip,done?1:0);S.chip.style.transform=`scale(${lerp(0.6,1,c)})`;}};
+</script>
+<script>
+// card-fly-to-slot: loop 4.17 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['card-fly-to-slot'].build(s);
+  window.setT=t=>FX['card-fly-to-slot'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

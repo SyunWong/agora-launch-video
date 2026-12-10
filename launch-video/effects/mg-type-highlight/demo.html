@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>mg-type-highlight</title></head><body>
+<script src="../_mg.js"></script>
+<script>
+/* mg-type-highlight: a hatched blue block flickers where the key word will sit, turns solid and the word types inside it; then the rest of the line types out around it in code colours; at the end the line folds into "[]" */
+(function(){
+const S=50,W='700';
+const L1='TO THE ',KEY='WORLD.',R1=[{t:' [',c:M.ink},{t:'IN',c:M.blue},{t:' (',c:M.ink},{t:'REAL TIME.',c:M.green},{t:')]',c:M.ink}];
+const w1=monoW(L1,S,700),wk=monoW(KEY,S,700,true),wr=R1.reduce((a,r)=>a+monoW(r.t,S,700),0);
+FX['mg-type-highlight']={period:3.4,draw(ctx,t){
+  const tot=w1+wk+wr,x0=960-tot/2,y=520;const kx=x0+w1;
+  const fold=eio(seg(t,2.7,3.0));const fa=1-seg(t,3.15,3.4);
+  if(t<3.0){
+    ctx.save();
+    if(fold>0){ctx.translate(960,y+S/2);ctx.scale(1-fold*0.96,1);ctx.translate(-960,-y-S/2);ctx.globalAlpha=1-fold;}
+    // key block: hatched flicker 0–0.18, then solid; word types inside 0.18–0.38
+    if(t<0.18){if(Math.floor(t*30)%3!==1)hatch(ctx,kx-6,y-8,wk+12,S*1.22,M.blue,t*120);}
+    else{ctx.fillStyle=M.blue;ctx.fillRect(kx-6,y-8,wk+12,S*1.22);const n=typed(t,0.18,32);mono(ctx,KEY.slice(0,n),kx,y,S,'#000',{weight:700,italic:true});
+      if(n<KEY.length)caret(ctx,kx+monoW(KEY.slice(0,n),S,700,true),y-4,S*0.55,S*1.1,M.ink,t,false);}
+    // left part types 0.3–0.55, right part 0.5–1.0
+    const n1=typed(t,0.3,30);const v1=L1.slice(0,n1);mono(ctx,v1,x0,y,S,M.ink,{weight:700});
+    if(n1>0&&n1<L1.length)caret(ctx,x0+monoW(v1,S,700),y-4,S*0.55,S*1.1,M.ink,t,false);
+    const n2=typed(t,0.55,28);const r=monoRuns(ctx,R1,kx+wk,y,S,n2,{weight:700});
+    if(n2>0&&!r.done)caret(ctx,r.caretX+2,y-4,S*0.55,S*1.1,M.ink,t,false);
+    ctx.restore();
+  }
+  if(t>2.85){const o=eo(seg(t,2.85,3.05));mono(ctx,'[]',960,y,S,M.ink,{weight:700,align:'center',alpha:o*fa});
+    ctx.fillStyle=M.blue;ctx.globalAlpha=o*fa;ctx.fillRect(958,y+4,4,S*0.9);ctx.globalAlpha=1;}
+}};
+})();
+mgDemo('mg-type-highlight');
+</script></body></html>

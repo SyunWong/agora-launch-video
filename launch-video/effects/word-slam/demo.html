@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>word-slam</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 1 ---------- word-slam: one word per beat, lands big and settles (ref v1 #1) */
+FX['word-slam']={period:2.4,build(s){const words=[['Make',C.w],['it',C.blue],['talk.',C.w]];
+  return {w:words.map(([t,c])=>{const e=abs(s,txt(200,700,c)+'left:0;top:0;will-change:transform,opacity');const wd=tw(t,200);e.textContent=t;return {e,wd};})};},
+  set(S,t){const p=mod(t-0.55,2.4);const i=Math.floor(p/0.8),q=p-i*0.8;
+    S.w.forEach((w,k)=>{if(k!==i){show(w.e,0);return;}const sc=lerp(1.55,1,eo(seg(q,0,0.3)));
+      const fade=(i===2)?1-seg(q,0.66,0.72):1; show(w.e,fade);w.e.style.transformOrigin='50% 60%';tr(w.e,960-w.wd/2,540-110,sc);});}};
+</script>
+<script>
+// word-slam: loop 2.4 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['word-slam'].build(s);
+  window.setT=t=>FX['word-slam'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

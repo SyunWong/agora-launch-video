@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>mg-pixel-swap</title></head><body>
+<script src="../_mg.js"></script>
+<script>
+/* mg-pixel-swap: pixel headline + photo slots; the old scene smears sideways and its photos block up, the new headline types in and its photos sharpen out of big blocks */
+(function(){
+const SC=[{h:['ONLINE','MEETING'],sub:'REAL-TIME ENGAGEMENT',n:3,seed:11},{h:['VOICE','CHAT ROOM'],sub:'REAL-TIME ENGAGEMENT',n:4,seed:31}];
+const HS=104,X0=170,Y0=330,SW=178,SH=214,GAP=22;
+function scene(ctx,sc,tin,out){
+  // headline types (0.035 s per character), green bar caret at the end
+  const chars=sc.h.join('').length;let n=typed(tin,0,30),k=0,lastX=X0,lastY=Y0;
+  const smear=out>0;
+  sc.h.forEach((line,i)=>{const v=line.slice(0,Math.max(0,n-k));k+=line.length;if(!v)return;const y=Y0+i*HS*1.02;
+    if(smear){for(let j=5;j>=0;j--){const o=eo(out)*j*46;pixText(ctx,v,X0+o,y,HS,M.ink,{alpha:(1-out)*(j?0.22:1)});}}
+    else{const w=pixText(ctx,v,X0,y,HS);lastX=X0+w;lastY=y;}});
+  if(!smear&&tin>0.05)caret(ctx,lastX+10,lastY-4,12,HS*0.86,M.green,tin,n>=chars);
+  // subtitle types after the headline
+  const sy=Y0+2*HS*1.02+14;const sn=typed(tin,chars/30+0.05,60);
+  mono(ctx,sc.sub.slice(0,sn),X0+4,sy,22,M.ink,{weight:700,spacing:4,alpha:1-out});
+  // partner row: [ ■ ] blinking + placeholder logos
+  const ra=seg(tin,0.5,0.8)*(1-out);ctx.save();ctx.globalAlpha=ra;mono(ctx,'[   ]',X0,Y0+400,24,M.ink,{weight:700});
+  if(Math.floor(tin*3)%2===0){ctx.fillStyle=M.green;ctx.fillRect(X0+22,Y0+406,14,14);}
+  for(let i=0;i<3;i++){ctx.fillStyle=M.dim;ctx.fillRect(X0+110+i*150,Y0+404,120,20);}ctx.restore();
+  // photo slots: start as 44 px blocks, sharpen in turn; leave by blocking up and fading
+  const sx=1000+(sc.n===3?(SW+GAP)/2:0);
+  for(let i=0;i<sc.n;i++){const x=sx+i*(SW+GAP)-(sc.n===4?60:0),y=Y0-30;
+    const a=eo(seg(tin,0.1+i*0.07,0.3+i*0.07));const b=lerp(44,1,eo(seg(tin,0.2+i*0.08,0.75+i*0.08)))+out*50;
+    slot(ctx,sc.seed+i,x,y,SW,SH,b,a*(1-ei(out)));
+    cornerTicks(ctx,x-6,y-6,SW+12,SH+12,M.blue,12,2.5,a*(1-out));}
+}
+FX['mg-pixel-swap']={period:3.8,draw(ctx,t){
+  // A: in 0, out 1.55–1.85 · B: in 1.8, out 3.45–3.75
+  if(t<1.85)scene(ctx,SC[0],t,seg(t,1.55,1.85));
+  if(t>=1.8)scene(ctx,SC[1],t-1.8,seg(t,3.45,3.75));
+}};
+})();
+mgDemo('mg-pixel-swap');
+</script></body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>scatter-sort</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['scatter-sort']={period:4.8,build(s){const R=rnd(5);const I=[];for(let i=0;i<90;i++){const g=i%5;I.push({e:abs(s,'left:0;top:0;width:26px;height:26px',ALERT(PAL[g])),x0:R()*1880,y0:R()*1040,gx:[360,700,1040,1380,1720][g]-60+(i%3)*40,gy:300+Math.floor(i/15)*60});}
+  const B=[[400,260],[1500,300],[960,560],[420,820],[1450,860]].map(([x,y],i)=>abs(s,`left:${x}px;top:${y}px;width:110px;height:110px`,ALERT(PAL[i])));return {I,B};},
+  set(S,t){const p=mod(t-0.18,4.8);const a=eio(seg(p,0.5,2.2));S.I.forEach((o,i)=>{const wob=Math.sin(t*2+i)*8;tr(o.e,lerp(o.x0,o.gx,a)+wob*(1-a),lerp(o.y0,o.gy,a)+wob*(1-a));show(o.e,p<2.5?1:(p>4.3?seg(p,4.3,4.8):0));});
+    S.B.forEach((b,i)=>{const k=back(seg(p,2.55+i*0.06,2.8+i*0.06));show(b,p>2.5&&p<4.3?1:0);b.style.transform=`scale(${k})`;});}};
+</script>
+<script>
+// scatter-sort: loop 4.8 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['scatter-sort'].build(s);
+  window.setT=t=>FX3['scatter-sort'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

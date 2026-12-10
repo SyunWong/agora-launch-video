@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>slide-to-confirm</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* slide-to-confirm: the knob slides across, the label wipes behind it, the screen changes; the slider returns (v7 #3) */
+FX2['slide-to-confirm']={period:2.83,build(s){const tr_=card(s,560,480,800,140,70);const lb=label(tr_,240,46,'Slide to join',44,700);const k=abs(s,`left:0;top:0;width:120px;height:120px;border-radius:60px;background:${C.blue};display:flex;align-items:center;justify-content:center`,'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>');
+  const P=phone(s,420,800);label(P.sc,40,120,'Support line',30,700);label(P.sc,0,240,'Connected',44,700,C.cyan,SANS,'width:400px;text-align:center');return {tr_,lb,k,P};},
+  set(S,t){const p=mod(t-0.17,2.83);// 0-0.6 drag, 1.1-1.8 phone, 2.0 slider returns
+    const d=eio(seg(p,0,0.6));const on=p<1.0||p>=2.0;show(S.tr_,on?1:0);show(S.k,on?1:0);const kx=p<1.0?lerp(570,1230,d):lerp(1500,570,eo(seg(p,2.0,2.45)));tr(S.k,kx,490);
+    S.lb.style.clipPath=`inset(0 0 0 ${clamp((kx-570-160)/6,0,100)}%)`;if(p>=2.0)S.lb.style.clipPath='none';tr(S.tr_,p>=2.0?lerp(800,0,eo(seg(p,2.0,2.45))):0,0);
+    show(S.P.f,p>=1.0&&p<2.0?1:0);tr(S.P.f,750,140+(1-eo(seg(p,1.0,1.3)))*60);}};
+</script>
+<script>
+// slide-to-confirm: loop 2.83 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['slide-to-confirm'].build(s);
+  window.setT=t=>FX['slide-to-confirm'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

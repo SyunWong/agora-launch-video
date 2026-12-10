@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>card-to-grid</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['card-to-grid']={period:5,build(s){const G=abs(s,'left:0;top:0;width:1920px;height:1080px;transform-origin:960px 540px');const K=[];
+  for(let j=0;j<3;j++)for(let i=0;i<3;i++){const c=card(G,330+i*440,250+j*300,420,270,22);pic(c,18,18,180,234,j*3+i+70,14);label(c,220,30,'Piece notes',26,700);bar(c,220,80,160,12);bar(c,220,108,120,12);bar(c,220,200,70,30,C.blue);K.push(c);}return {G,K};},
+  set(S,t){const p=mod(t,5);const out=eio(seg(p,1.2,2.0)),inn=eio(seg(p,3.6,4.4));const z=lerp(2.1,1,out)+(2.1-1)*inn;S.G.style.transform=`scale(${z})`;
+    const fl=Math.sin(Math.PI*seg(p,2.0,2.5));S.K.forEach((c,i)=>{c.style.borderColor=fl>0.3&&i!==4?C.blue:C.line2;});}};
+</script>
+<script>
+// card-to-grid: loop 5 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['card-to-grid'].build(s);
+  window.setT=t=>FX4['card-to-grid'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

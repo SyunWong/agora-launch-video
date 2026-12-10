@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>phrase-to-brand</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['phrase-to-brand']={period:4.6,build(s){const w0=tw('say hello to',56,700),gap=24,lw=240,tot=w0+gap+lw,x0=960-tot/2;
+  const ph=label(s,x0,505,'',56,700,C.g1);const lg=abs(s,`left:${x0+w0+gap}px;top:497px;width:${lw}px;height:82px;transform-origin:50% 50%`,`<img src="${LOGO()}" style="width:${lw}px;height:82px">`);return {ph,lg,lx:x0+w0+gap};},
+  set(S,t){const p=mod(t,4.6);typed(S.ph,'say hello to',(p-0.05)*26);const o=eio(seg(p,1.6,2.0));show(S.ph,1-o);S.ph.style.filter=`blur(${o*10}px)`;
+    const lo=eo(seg(p,0.5,0.8))*(1-seg(p,3.8,4.2));show(S.lg,lo);tr(S.lg,(960-120-S.lx)*o,0,1+0.4*o);}};
+</script>
+<script>
+// phrase-to-brand: loop 4.6 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['phrase-to-brand'].build(s);
+  window.setT=t=>FX4['phrase-to-brand'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

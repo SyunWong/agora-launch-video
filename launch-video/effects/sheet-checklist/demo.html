@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>sheet-checklist</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* sheet-checklist: a sheet slides up over the phone, a name types, members tick in order, Start activates; the sheet drops (v8 #1) */
+FX2['sheet-checklist']={period:2.83,build(s){const H=label(s,160,440,'Set up in<br><span style="color:'+C.blue+'">seconds.</span>',96,700,C.w,SANS,'line-height:1.1');const P=phone(s,620,1240);label(P.sc,40,110,'Today',48,700);for(let i=0;i<6;i++){bar(P.sc,40,220+i*110,360,18,'#333');bar(P.sc,40,256+i*110,240,12);}
+  const sh=card(P.sc,0,0,600,1000,40,'#1A1A1A');label(sh,36,40,'New call room',34,700);const go=abs(sh,`right:36px;top:30px;padding:10px 26px;border-radius:24px;background:#262626;`+txt(26,700,C.g2),'Start');const nm=card(sh,36,110,528,80,20,'#000');const nt=label(nm,24,22,'',30,520);
+  const ck=['Greeter','Booker','Note taker','Hand-off'].map((x,i)=>{tile(sh,70,['mic','phone','chat','bolt'][i],`left:36px;top:${230+i*110}px`);label(sh,130,252+i*110,x,30,520);return abs(sh,`left:500px;top:${248+i*110}px;width:40px;height:40px;border-radius:20px;border:2px solid #5E5E5E;box-sizing:border-box`);});return {H,P,sh,go,nt,ck};},
+  set(S,t){const p=mod(t-2.83+0.17,2.83);tr(S.P.f,1000,lerp(140,120,seg(p,0,2.83)));const up=eo(seg(p,0,0.2)),dn=ei(seg(p,1.5,1.75));tr(S.sh,0,lerp(1240,260,up)+dn*1000);
+    typed(S.nt,'Spring launch',(p-0.2)/0.03);S.ck.forEach((c,i)=>{const on=p>=0.6+i*0.17&&i<3;c.style.background=on?C.cyan:'transparent';c.style.borderColor=on?C.cyan:'#5E5E5E';});
+    const ready=p>=1.0;S.go.style.background=ready?C.blue:'#262626';S.go.style.color=ready?'#000':C.g2;}};
+</script>
+<script>
+// sheet-checklist: loop 2.83 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['sheet-checklist'].build(s);
+  window.setT=t=>FX['sheet-checklist'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

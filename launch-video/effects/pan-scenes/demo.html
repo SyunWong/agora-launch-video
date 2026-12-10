@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>pan-scenes</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['pan-scenes']={period:4.7,build(s){const strip=abs(s,'left:0;top:0;width:6000px;height:1080px');const S_=['Listen','Answer','Book','Listen'].map((n,i)=>{const sc=sq(strip,i*1500,0,1500,1080,['#14283A','#0F0F0F','#0A1A26','#14283A'][i]);tile(sc,260,['mic','chat','phone','mic'][i],'left:620px;top:300px');
+  label(sc,560,640,n,56,700,'#000',SANS,`background:${C.cyan};padding:8px 26px;border-radius:12px`);return sc;});return {strip};},
+  set(S,t){const p=mod(t-1.4,4.7);const st=[0,1.6,2.9,4.7];let x=0;if(p<1.0)x=lerp(0,1500,eio(seg(p,0,1.0)));else if(p<1.6)x=1500;else if(p<2.3)x=lerp(1500,3000,eio(seg(p,1.6,2.3)));else x=lerp(3000,4500,eio(seg(p,2.9,3.7)));if(p>=4.3)x=0;
+    tr(S.strip,-x+210,0);}};
+</script>
+<script>
+// pan-scenes: loop 4.7 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['pan-scenes'].build(s);
+  window.setT=t=>FX3['pan-scenes'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

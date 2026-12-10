@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>word-morph</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script>
+/* 17 ---------- word-morph: words that differ swap in place one by one, blur to sharp (ref v3 #3) */
+FX['word-morph']={period:3.67,build(s){const A=['start','with','a','prompt,'],B=['end','with','a','live','agent'];
+  const mk=ws=>wordLine(s,ws,72,520,540);return {A:mk(A),B:mk(B)};},
+  set(S,t){const p=mod(t-0.67,3.67);const A=S.A,B=S.B;A.place(0);B.place(0);
+    // A is shown from p=2.83 (blur-in) to p=0.0+swap; B from swap to p=1.67 (blur out)
+    const sw=i=>i*0.1;const keep=[1,2];
+    A.items.forEach((it,i)=>{let o;if(p<1.9){const k=keep.includes(i)?0:eo(seg(p,sw(i),sw(i)+0.25));o=1-k;}else o=eo(seg(p,2.83+i*0.06,2.83+i*0.06+0.3));
+      if(keep.includes(i)&&p<1.9)o=1-seg(p,0.35,0.36);const bl=(1-o)*12;show(it.e,o);it.e.style.filter=`blur(${bl}px)`;tr(it.e,it.x,A.cy-40);});
+    B.items.forEach((it,i)=>{const k=eo(seg(p,sw(i),sw(i)+0.28));const out=seg(p,1.66+i*0.06,1.66+i*0.06+0.25);const o=(p<1.9?k:0)*(1-out);show(it.e,o);it.e.style.filter=`blur(${((1-k)*12+out*12).toFixed(1)}px)`;tr(it.e,it.x,B.cy-40);});}};
+</script>
+<script>
+// word-morph: loop 3.67 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['word-morph'].build(s);
+  window.setT=t=>FX['word-morph'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

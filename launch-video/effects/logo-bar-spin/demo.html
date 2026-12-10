@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>logo-bar-spin</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['logo-bar-spin']={period:3.03,build(s){const lg=abs(s,'left:750px;top:468px;width:420px;height:144px;transform-origin:0 50%',`<img src="${LOGO()}" style="width:420px;height:144px">`);
+  const bar=sq(s,736,0,28,100,C.blue,14);return {lg,bar};},
+  set(S,t){const p=mod(t,3.03);const c=eio(seg(p,0.6,0.85)),u=eio(seg(p,1.95,2.3));const lw=Math.max(0.0,1-c+u);
+    S.lg.style.clipPath=`inset(0 ${(1-Math.min(1,lw))*100}% 0 0)`;show(S.lg,lw>0.02?1:0);
+    const grow=back(seg(p,0.85,1.3)),shr=eio(seg(p,1.75,2.0));const h=lerp(100,280,grow)*(1-shr)+100*shr;const rot=lerp(0,18,eio(seg(p,1.35,1.6)))*(1-shr);
+    S.bar.style.height=h+'px';tr(S.bar,0,540-h/2,1,` rotate(${rot}deg)`);show(S.bar,p>0.62&&p<2.05?1:0);}};
+</script>
+<script>
+// logo-bar-spin: loop 3.03 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['logo-bar-spin'].build(s);
+  window.setT=t=>FX4['logo-bar-spin'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>shapes-float</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['shapes-float']={period:4.8,build(s){return {A:[sq(s,0,0,170,170,'#1F1F1F',36,`border:2px solid ${C.line2};box-sizing:border-box`),sq(s,0,0,140,140,C.blue,70),sq(s,0,0,96,96,C.cyan,22)]};},
+  set(S,t){const w=Math.PI*2*t/4.8;const P=[[780,420,40,30,0,-18],[930,560,30,40,2,0],[1100,360,36,26,4,22]];
+    S.A.forEach((e,i)=>{const [x,y,ax,ay,ph,r0]=P[i];tr(e,x+ax*Math.sin(w+ph),y+ay*Math.cos(w*1+ph),1,` rotate(${r0+14*Math.sin(w+ph*0.7)}deg)`);});}};
+</script>
+<script>
+// shapes-float: loop 4.8 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['shapes-float'].build(s);
+  window.setT=t=>FX4['shapes-float'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>bar-grow</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* bar-grow: bars grow left to right with a small overshoot, the last bar in accent; they drop away the same way (v8 #5) */
+FX2['bar-grow']={period:2.33,build(s){const H=[0.38,0.55,0.48,0.74,1];const B=H.map((h,i)=>abs(s,`left:${600+i*150}px;top:0;width:110px;height:${h*520}px;border-radius:14px 14px 4px 4px;background:${i===4?C.blue:'#262626'};transform-origin:50% 100%`));bar(s,560,800,800,3,'#262626');return {B,H};},
+  set(S,t){const p=mod(t-1.83,2.33);S.B.forEach((b,i)=>{const g=back(seg(p,i*0.08,i*0.08+0.45)),d=ei(seg(p,1.6+i*0.06,1.8+i*0.06));b.style.transform=`translate3d(0,${800-S.H[i]*520}px,0) scaleY(${Math.max(0,g*(1-d))})`;});}};
+</script>
+<script>
+// bar-grow: loop 2.33 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['bar-grow'].build(s);
+  window.setT=t=>FX['bar-grow'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

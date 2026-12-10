@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>zoom-out-to-input</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* zoom-out-to-input: a big word types with a caret, then the camera pulls back and it becomes text in an input (v7 #6) */
+FX2['zoom-out-to-input']={period:4.0,build(s){const cam=abs(s,'left:0;top:0;width:1920px;height:1080px;transform-origin:520px 540px');const inp=card(cam,460,490,1000,100,24);const it=abs(cam,txt(36,520)+'left:500px;top:520px','');
+  const car=abs(cam,`left:0;top:520px;width:3px;height:40px;background:${C.cyan}`);const send=abs(inp,`right:22px;top:20px;width:60px;height:60px;border-radius:16px;background:#262626;display:flex;align-items:center;justify-content:center`,'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>');const cur=cursorEl(s);return {cam,inp,it,car,send,cur};},
+  set(S,t){const p=mod(t-0.17,4.0);const str='Show me today’s missed calls';const n=p<1.0?Math.floor(seg(p,0.33,0.83)*4.99):Math.floor(4+(p-1.17)/0.035);const s=str.slice(0,clamp(n,0,str.length));
+    const z=eio(seg(p,1.0,1.33));S.cam.style.transform=`scale(${lerp(6,1,z)})`;show(S.inp,z>0.05?z:0);S.it.textContent=s;S.car.style.left=(500+tw(s,36,520)+4)+'px';show(S.car,Math.floor(p*3)%2===0||n<str.length?1:0);
+    const [cx,cy]=path(p,[[1.8,1700,900],[2.3,1410,545],[3.6,1410,545],[3.9,1700,900]]);tr(S.cur,cx,cy);show(S.cur,p>1.8&&p<3.9?1:0);S.send.style.background=p>2.35&&p<3.8?C.blue:'#262626';}};
+</script>
+<script>
+// zoom-out-to-input: loop 4.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['zoom-out-to-input'].build(s);
+  window.setT=t=>FX['zoom-out-to-input'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

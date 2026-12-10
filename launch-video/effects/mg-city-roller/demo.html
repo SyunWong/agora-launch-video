@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>mg-city-roller</title></head><body>
+<script src="../_mg.js"></script>
+<script>
+/* mg-city-roller: "BUILT, </> HERE." opens a selection frame in the middle slot; a city types into it, then the list rolls up one name at a time, the frame resizing to each name, ending on a joke entry */
+(function(){
+const CITIES=['Shenzhen','London','San Francisco','Tokyo','New York','Shanghai','Bangalore','Mars(Beta)','Singapore','Paris','Seoul'];
+const S=72,LH=100,CX=960,CY=540;
+const STEPS=[[1.6,3],[2.05,4],[2.5,5],[2.95,6],[3.4,7]]; // [time, index] — starts on San Francisco (2)
+FX['mg-city-roller']={period:4.6,draw(ctx,t){
+  const fa=1-seg(t,4.3,4.6);
+  // opener: BUILT, </> HERE. (0–0.5), the outer words slide away as the frame opens (0.5–0.85)
+  const op=eio(seg(t,0.5,0.85));
+  if(t<0.9){const a=1-op;mono(ctx,'BUILT,',CX-330-op*120,CY-S/2,S,M.blue,{weight:700,align:'center',alpha:a});
+    mono(ctx,'</>',CX,CY-S/2,S,M.ink,{weight:700,align:'center',alpha:1-seg(t,0.55,0.8)});
+    mono(ctx,'HERE.',CX+330+op*120,CY-S/2,S,M.green,{weight:700,align:'center',alpha:a});}
+  // list position (float index), eased per step
+  let idx=2;STEPS.forEach(([s,i])=>{idx=lerp(idx,i,eio(seg(t,s,s+0.28)));});
+  const cur=Math.round(idx);
+  // frame width follows the current name
+  const nameW=i=>monoW(CITIES[clamp(i,0,CITIES.length-1)],S,700);
+  const fi=Math.floor(idx),ff=idx-fi;let fw=lerp(nameW(fi),nameW(fi+1),eio(ff))+56;
+  if(t<1.2)fw=lerp(lerp(160,560,op),nameW(2)+56,eio(seg(t,0.95,1.25)));
+  if(t>0.45){selFrame(ctx,CX,CY,fw,LH*0.98,seg(t,0.45,0.6)*fa);
+    ctx.save();ctx.strokeStyle=M.dim2;ctx.lineWidth=1.5;ctx.setLineDash([4,8]);ctx.globalAlpha=seg(t,0.8,1.2)*fa;ctx.beginPath();
+    ctx.moveTo(CX-fw/2,120);ctx.lineTo(CX-fw/2,960);ctx.moveTo(CX+fw/2,120);ctx.lineTo(CX+fw/2,960);ctx.moveTo(300,CY);ctx.lineTo(1620,CY);ctx.stroke();ctx.restore();}
+  // first name types in 0.9–1.3, neighbours fade in 1.2–1.5
+  const nb=seg(t,1.2,1.5);
+  CITIES.forEach((c,i)=>{const d=i-idx;if(Math.abs(d)>2.6)return;const y=CY+d*LH-S/2;
+    const near=Math.abs(d)<0.5;let a=near?1:(Math.abs(d)<1.5?0.5:0.22)*nb;
+    let s=c;if(i===2&&t<1.4){s=c.slice(0,typed(t,0.92,30));a=1;}
+    mono(ctx,s,CX,y,S,near?M.blue:M.grey,{weight:700,align:'center',alpha:a*fa});});
+}};
+})();
+mgDemo('mg-city-roller');
+</script></body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>tile-field-shift</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script src="../_fx4.js"></script>
+<script>
+FX4['tile-field-shift']={period:6,build(s){const R=rnd(4);const T=[...Array(40)].map((_,i)=>tile(s,90,ICONS[i%ICONS.length],'left:0;top:0'));
+  let y=640;const base=[...Array(20)].map(()=>(y+=(R()-0.5)*90));const info=card(s,1200,420,360,170,22);label(info,30,34,'Quiet geometry',34,700);label(info,30,100,'02h',30,400,C.cyan,MONO);
+  const ring=sq(s,0,0,124,124,'transparent',30,`border:4px solid ${C.blue};box-sizing:border-box`);
+  const L={A:T.map((_,i)=>[480+(i%8)*140,240+Math.floor(i/8)*140,1]),B:T.map((_,i)=>[260+(i%20)*72,base[i%20]-Math.floor(i/20)*56,0.55]),C:T.map((_,i)=>{const u=i/39;return [300+u*1320,760-Math.sin(Math.PI*u)*420,0.6];})};
+  return {T,L,info,ring};},
+  set(S,t){const p=mod(t,6);const ph=[['A','B',1.4,1.9],['B','C',2.9,3.4],['C','A',4.4,4.9]];let from='A',to='A',k0=0,k1=1;
+    for(const [a,b,s0,s1] of ph){if(p>=s0){from=a;to=b;k0=s0;k1=s1;}}
+    S.T.forEach((e,i)=>{const k=eio(seg(p,k0+i*0.008,k1+i*0.008));const A=S.L[from][i],B=S.L[to][i];tr(e,lerp(A[0],B[0],k)-45,lerp(A[1],B[1],k)-45,lerp(A[2],B[2],k));});
+    const inA=Math.min(seg(p,0,0.2)+(p<1?1:0),1)*(1-seg(p,1.2,1.4))+seg(p,5.0,5.3);show(S.info,Math.min(1,inA));tr(S.info,0,(1-Math.min(1,inA))*20);
+    const hi=S.L.A[21];tr(S.ring,hi[0]-62,hi[1]-62);show(S.ring,Math.min(1,inA));}};
+</script>
+<script>
+// tile-field-shift: loop 6 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX4['tile-field-shift'].build(s);
+  window.setT=t=>FX4['tile-field-shift'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

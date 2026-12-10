@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>card-flip</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['card-flip']={period:2.52,build(s){const W=abs(s,'left:400px;top:190px;width:600px;height:700px;perspective:1800px');const F=card(W,0,0,600,700,30,C.blue,'backface-visibility:hidden');label(F,40,500,'agora',120,700,'#000');
+  const B=card(W,0,0,600,700,30,'#1A1A1A','backface-visibility:hidden');label(B,40,40,'Support line\n24 calls today\nhold 4 s',36,520,C.w,SANS,'line-height:1.4');const T=label(s,1120,420,'',56,700,C.w,SANS,'line-height:1.2');return {F,B,T};},
+  set(S,t){const p=mod(t-0.62,2.52);const r=eio(seg(p,0,0.5))*180+eio(seg(p,1.26,1.76))*180;S.F.style.transform=`rotateY(${r}deg)`;S.B.style.transform=`rotateY(${r-180}deg)`;typed(S.T,'CALLS\nkeep their own\nHOURS.',(p-0.6)/0.04);}};
+</script>
+<script>
+// card-flip: loop 2.52 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['card-flip'].build(s);
+  window.setT=t=>FX3['card-flip'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

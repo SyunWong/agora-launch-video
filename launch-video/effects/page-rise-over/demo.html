@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>page-rise-over</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['page-rise-over']={period:5.3,build(s){const sc=scene(s,'',0);for(let i=0;i<9;i++)abs(sc,`left:${200+i*170}px;top:${300+(i%3)*120}px;width:200px;height:200px;border-radius:50%;background:${i%2?'#14283A':'#1F3A55'}`);
+  const pg=card(s,0,0,1920,1080,0,C.panel);label(pg,0,220,'Morning calls,<br>answered by nine.',88,700,C.w,SANS,'width:1920px;text-align:center;line-height:1.15');abs(pg,`left:820px;top:480px;width:280px;height:70px;border-radius:35px;background:${C.blue};`+txt(28,700,'#000')+'display:flex;align-items:center;justify-content:center','Try it');sq(pg,0,760,1920,320,'#14283A');return {pg};},
+  set(S,t){const p=mod(t-0.4,5.3);const up=eo(seg(p,2.0,2.5)),z=eio(seg(p,3.6,4.2));show(S.pg,p>=2.0&&p<4.4?1-seg(p,4.1,4.4):0);tr(S.pg,0,lerp(1080,0,up),lerp(0.92,1,up)*lerp(1,1.25,z));}};
+
+</script>
+<script>
+// page-rise-over: loop 5.3 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['page-rise-over'].build(s);
+  window.setT=t=>FX3['page-rise-over'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

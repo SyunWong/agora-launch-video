@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>torn-wipe</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['torn-wipe']={period:3.53,build(s){const A=scene(s,'Salt and sun',2);const B=scene(s,'Live captions',1);const R=rnd(13);const edge=[];for(let i=0;i<=60;i++)edge.push(R()*3);return {A,B,edge};},
+  set(S,t){const p=mod(t-1.67,3.53);const k=eio(seg(p,0,0.9));const pts=S.edge.map((e,i)=>`${i/60*100}% ${lerp(-20,120,k)-i*0.6+e}%`);S.B.style.clipPath=`polygon(0 0,100% 0,${pts.reverse().join(',')})`;show(S.B,p<1.0?1:0);}};
+</script>
+<script>
+// torn-wipe: loop 3.53 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['torn-wipe'].build(s);
+  window.setT=t=>FX3['torn-wipe'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

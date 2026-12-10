@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>bounce-in-order</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script>
+/* bounce-in-order: an icon tile bounces in with a squash, a chip pops beside it; the order card flow follows and pays (v8 #4) */
+FX2['bounce-in-order']={period:5.0,build(s){const H=label(s,160,440,'Paid in<br><span style="color:'+C.blue+'">one tap.</span>',96,700,C.w,SANS,'line-height:1.1');const T=tile(s,220,'phone','left:0;top:0');T.style.transformOrigin='50% 100%';
+  const chip=abs(s,`left:0;top:0;padding:12px 24px;border-radius:30px;background:${C.w};display:flex;gap:8px;align-items:center;`+txt(26,700,'#000'),glyph('check',26,'#000',3)+'Arrives Friday');
+  const O=card(s,1120,180,620,720,30);label(O,40,40,'Lemon cake, gift box',34,700);label(O,40,96,'Delivered Friday 10–12',26,520,C.g2);label(O,40,170,'Total',28,520,C.g2);label(O,460,170,'$28.40',28,700);
+  const pay=abs(O,`left:40px;top:600px;width:540px;height:84px;border-radius:42px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;`+txt(30,700,'#000'),'Pay $28.40');const cur=cursorEl(s);return {H,T,chip,O,pay,cur};},
+  set(S,t){const p=mod(t-0.17,5.0);const b=seg(p,0,0.8);const y=lerp(-400,0,eo(b))-Math.abs(Math.sin(b*Math.PI*2.5))*(1-b)*160;const sq=1-Math.max(0,Math.sin(b*Math.PI*5))*0.12*(1-b);
+    show(S.T,p<1.9?1:0);S.T.style.transform=`translate3d(${880}px,${560+y}px,0) scale(${2-sq},${sq})`;const c=back(seg(p,0.85,1.05));show(S.chip,p>=0.85&&p<1.9?1:0);S.chip.style.transform=`translate3d(1120px,700px,0) scale(${lerp(0.6,1,c)})`;
+    const o=eo(seg(p,2.8,3.2));show(S.O,p>=2.8?o:0);tr(S.O,0,(1-o)*200);const paid=p>=4.25;S.pay.style.background=paid?C.cyan:(p>=4.0?C.blue:'#fff');S.pay.textContent=paid?'Paid ✓':'Pay $28.40';
+    const [cx,cy]=path(p,[[3.4,1800,1000],[4.0,1430,800],[4.3,1430,800],[4.7,1800,1000]]);tr(S.cur,cx,cy);show(S.cur,p>3.4&&p<4.75?1:0);}};
+</script>
+<script>
+// bounce-in-order: loop 5.0 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX['bounce-in-order'].build(s);
+  window.setT=t=>FX['bounce-in-order'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>

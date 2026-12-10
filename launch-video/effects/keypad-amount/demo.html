@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>keypad-amount</title>
+<style>
+@font-face{font-family:"MiSans";src:url(../../templates/recipes-v21/misans-vf.ttf) format("truetype");font-weight:150 700;}
+@font-face{font-family:"Mono";src:url(../../templates/recipes-v21/mono.woff2) format("woff2");}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+</style></head><body><div id="stage"></div>
+<script src="../_core.js"></script>
+<script src="../_ui.js"></script>
+<script src="../_fx3.js"></script>
+<script>
+FX3['keypad-amount']={period:2.39,build(s){const P=phone(s,560,1060);tr(P.f,680,10);label(P.sc,40,110,'Top up credits',30,700);const A=label(P.sc,0,220,'',96,700,C.w,SANS,'width:540px;text-align:center');label(P.sc,0,340,'≈ 1,190 minutes',26,520,C.g2,SANS,'width:540px;text-align:center');
+  const K=[];['1','2','3','4','5','6','7','8','9','.','0','⌫'].forEach((k,i)=>{K.push(label(P.sc,90+(i%3)*150,480+Math.floor(i/3)*120,k,52,700,C.w));});return {A,K};},
+  set(S,t){const p=mod(t-1.42,2.39);const seq=[['2',0.05],['25',0.3],['250',0.55]];let v='0';seq.forEach(([x,a])=>{if(p>=a)v=x;});if(p>1.9)v='0';S.A.innerHTML='$'+v+'<span style="color:'+C.cyan+'">|</span>';
+    S.K.forEach((k,i)=>{const lit=(i===1&&p>0.05&&p<0.3)||(i===4&&p>0.3&&p<0.55)||(i===10&&p>0.55&&p<0.8);k.style.color=lit?C.blue:C.w;});}};
+</script>
+<script>
+// keypad-amount: loop 2.39 s. setT(seconds) is a pure function of time.
+document.fonts.load('700 40px MiSans').catch(()=>{}).then(()=>document.fonts.load('400 40px Mono').catch(()=>{})).then(()=>document.fonts.ready).then(()=>{
+  const s=document.getElementById('stage');dots(s);const st=FX3['keypad-amount'].build(s);
+  window.setT=t=>FX3['keypad-amount'].set(st,t);setT(0);window.__ready=true;});
+</script></body></html>
